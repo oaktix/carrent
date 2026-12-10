@@ -76,12 +76,21 @@ export default function OperationsRentals() {
                 <>
                   <Button
                     variant="ghost"
-                    onClick={() => {
-                      notify(`In-app payment reminder sent to ${selected.driver}`);
+                    onClick={async () => {
+                      await fetch("/api/notifications/send", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          channel: "whatsapp",
+                          title: "Payment Reminder",
+                          message: `Hi ${selected.driver}, your weekly rental of ${selected.rate} for ${selected.vehicle} is overdue.`,
+                        }),
+                      });
+                      notify(`Rimbra WhatsApp + Push reminder sent to ${selected.driver}`);
                       setSelected(null);
                     }}
                   >
-                    Send In-App Reminder
+                    Send WhatsApp &amp; Push Reminder
                   </Button>
                   <Button onClick={() => markPaid(selected.id)}>Retry Stripe Charge</Button>
                 </>

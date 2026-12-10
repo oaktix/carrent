@@ -9,7 +9,9 @@ import { useAppStore } from "@/lib/store";
 export default function OwnerSettings() {
   const { notify, ownerRepairCap, setOwnerRepairCap } = useAppStore();
   const [emailNotifs, setEmailNotifs] = useState(true);
-  const [smsAlerts, setSmsAlerts] = useState(true);
+  const [whatsappNotifs, setWhatsappNotifs] = useState(true);
+  const [pushNotifs, setPushNotifs] = useState(true);
+  const [smsAlerts, setSmsAlerts] = useState(false);
   const [capDraft, setCapDraft] = useState(ownerRepairCap);
   const [stripeOpen, setStripeOpen] = useState(false);
   const [stripeConnected, setStripeConnected] = useState(false);
@@ -115,11 +117,29 @@ export default function OwnerSettings() {
           <label className="flex items-center gap-3 cursor-pointer">
             <input
               type="checkbox"
+              checked={whatsappNotifs}
+              onChange={(e) => setWhatsappNotifs(e.target.checked)}
+              className="rounded border-hairline text-amber focus:ring-amber"
+            />
+            <span className="text-body text-ink">WhatsApp notifications (Rimbra.app)</span>
+          </label>
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={pushNotifs}
+              onChange={(e) => setPushNotifs(e.target.checked)}
+              className="rounded border-hairline text-amber focus:ring-amber"
+            />
+            <span className="text-body text-ink">Browser &amp; PWA push notifications</span>
+          </label>
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
               checked={smsAlerts}
               onChange={(e) => setSmsAlerts(e.target.checked)}
               className="rounded border-hairline text-amber focus:ring-amber"
             />
-            <span className="text-body text-ink">SMS alerts</span>
+            <span className="text-body text-ink">Backup alerts</span>
           </label>
         </div>
       </div>

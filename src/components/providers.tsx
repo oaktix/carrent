@@ -6,6 +6,7 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
 import { AppStoreProvider } from "@/lib/store";
+import { PwaAndPushPrompts } from "@/components/pwa-prompts";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,6 +29,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <AppStoreProvider>
         <LenisProvider>{children}</LenisProvider>
+        <PwaAndPushPrompts />
       </AppStoreProvider>
     </QueryClientProvider>
   );
