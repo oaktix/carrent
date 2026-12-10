@@ -1,102 +1,70 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Modal } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 
-const LISTINGS = [
-  { id: "l1", title: "2022 Toyota Prius Hybrid — Glasgow", vehicle: "Toyota Prius Hybrid", status: "published", price: "£280/wk", mode: "Managed Fleet" },
-  { id: "l2", title: "2021 Ford Focus — Edinburgh", vehicle: "Ford Focus", status: "pending", price: "£220/wk", mode: "Self-Managed" },
-  { id: "l3", title: "2023 Tesla Model 3 — Aberdeen", vehicle: "Tesla Model 3", status: "published", price: "£350/wk", mode: "Managed Fleet" },
-  { id: "l4", title: "2022 BMW 3 Series — Glasgow", vehicle: "BMW 3 Series", status: "draft", price: "£320/wk", mode: "Self-Managed" },
-  { id: "l5", title: "2021 VW Transporter — Dundee", vehicle: "VW Transporter", status: "paused", price: "£310/wk", mode: "Managed Fleet" },
+const INITIAL_LISTINGS = [
+  { id: "l1", title: "2022 Toyota Prius Hybrid", city: "Glasgow", rate: "£280/wk", visibility: "Published", img: "/images/vehicles/prius.jpg" },
+  { id: "l2", title: "2021 Ford Focus", city: "Edinburgh", rate: "£220/wk", visibility: "Pending Review", img: "/images/vehicles/focus.jpg" },
+  { id: "l3", title: "2023 Tesla Model 3", city: "Aberdeen", rate: "£350/wk", visibility: "Published", img: "/images/vehicles/model3.jpg" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  published: "bg-amber/15 text-ink",
-  pending: "bg-surface-pearl border border-hairline text-ink",
-  draft: "bg-surface-pearl border border-hairline text-ink",
-  paused: "bg-crimson/10 text-crimson",
-};
 
 export default function AdminListings() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [listings, setListings] = useState(INITIAL_LISTINGS);
+  const [selected, setSelected] = useState<(typeof INITIAL_LISTINGS)[number] | null>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleManage = () => {
-    notify("Opening listing management", "info");
-  };
-
-  const handleReview = (id: string) => {
-    notify(`Reviewing listing ${id}`, "info");
-  };
-
-  const handleToggleStatus = (l: typeof LISTINGS[0]) => {
-    const order: Record<string, string> = { draft: "pending", pending: "published", published: "paused", paused: "draft" };
-    notify(`Listing ${l.title} set to ${order[l.status]}`, "success");
+  const setVisibility = (id: string, visibility: string, title: string) => {
+    setListings((prev) => prev.map((l) => (l.id === id ? { ...l, visibility } : l)));
+    setSelected(null);
+    notify(`${title} set to ${visibility}`);
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Listings</h2>
-        <Button onClick={handleManage}>Manage listings <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Control marketplace publication and suspension.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Marketplace listings</h3>
-          <span className="text-caption text-body-muted">{LISTINGS.length} listings</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Listing</th>
-                <th className="pb-3 font-semibold text-ink">Vehicle</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Price</th>
-                <th className="pb-3 font-semibold text-ink">Mode</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {LISTINGS.map((l) => (
-                <tr key={l.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{l.title}</td>
-                  <td className="py-4 text-body text-ink">{l.vehicle}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[l.status]}`}>
-                      {l.status}
-                    </span>
-                  </td>
-                  <td className="py-4 text-body text-ink">{l.price}</td>
-                  <td className="py-4 text-body text-ink">{l.mode}</td>
-                  <td className="py-4">
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleReview(l.id)}>
-                        Review <ChevronRight className="w-3 h-3 ml-1" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleToggleStatus(l)}
-                        className="text-xs px-2 py-1"
-                      >
-                        Change status
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {listings.map((l) => (
+          <div key={l.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-body font-semibold text-ink">{l.title}</h3>
+              <p className="text-caption text-body-muted">{l.city} &bull; {l.rate}</p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold ${l.visibility === "Published" ? "bg-amber text-white" : l.visibility === "Suspended" ? "bg-crimson/10 text-crimson" : "bg-amber/15 text-ink"}`}>
+                {l.visibility}
+              </span>
+              <Button variant="ghost" size="sm" onClick={() => setSelected(l)}>
+                Review
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected ? selected.title : "Listing"}>
+        {selected && (
+          <div className="space-y-4">
+            <div className="h-44 rounded-xl overflow-hidden bg-canvas-parchment border border-hairline">
+              <img src={selected.img} alt={selected.title} className="w-full h-full object-cover" />
+            </div>
+            <p className="text-caption text-body-muted">{selected.city} &bull; {selected.rate} &bull; Current: <strong className="text-ink">{selected.visibility}</strong></p>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setVisibility(selected.id, "Suspended", selected.title)}>Suspend</Button>
+              <Button onClick={() => setVisibility(selected.id, "Published", selected.title)}>Publish</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -1,98 +1,73 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Modal } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 
-const PAYMENTS = [
-  { id: "p1", rental: "Toyota Prius Hybrid — Jane Smith", purpose: "rental", amount: "£280", status: "succeeded", date: "Mar 10, 2024" },
-  { id: "p2", rental: "Toyota Prius Hybrid — Jane Smith", purpose: "deposit", amount: "£500", status: "succeeded", date: "Mar 1, 2024" },
-  { id: "p3", rental: "Ford Focus — Mike Ross", purpose: "rental", amount: "£220", status: "pending", date: "Mar 12, 2024" },
-  { id: "p4", rental: "Tesla Model 3 — Sarah Lee", purpose: "rental", amount: "£350", status: "succeeded", date: "Mar 9, 2024" },
-  { id: "p5", rental: "BMW 3 Series — David Clark", purpose: "deduction", amount: "-£150", status: "processing", date: "Mar 8, 2024" },
+const INITIAL_PAYMENTS = [
+  { id: "pi_3Qx91", driver: "Jane Smith", desc: "Weekly rental — Toyota Prius", amount: "£280", date: "Dec 10, 2026", status: "Succeeded" },
+  { id: "pi_3Qw40", driver: "Marcus Reid", desc: "Weekly rental — Tesla Model 3", amount: "£350", date: "Dec 9, 2026", status: "Succeeded" },
+  { id: "pi_3Qv19", driver: "Callum Fraser", desc: "Security deposit — Ford Focus", amount: "£400", date: "Dec 8, 2026", status: "Succeeded" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  succeeded: "bg-emerald-500/15 text-emerald-800",
-  pending: "bg-surface-pearl border border-hairline text-ink",
-  processing: "bg-amber/15 text-ink",
-  failed: "bg-crimson/10 text-crimson",
-};
 
 export default function AdminPayments() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [payments, setPayments] = useState(INITIAL_PAYMENTS);
+  const [selected, setSelected] = useState<(typeof INITIAL_PAYMENTS)[number] | null>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleViewAll = () => {
-    notify("Opening all payments", "info");
-  };
-
-  const handleView = (id: string) => {
-    notify(`Viewing payment ${id}`, "info");
-  };
-
-  const handleRetry = (id: string) => {
-    notify(`Retrying payment ${id}`, "success");
+  const issueRefund = (id: string) => {
+    setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, status: "Refunded" } : p)));
+    setSelected(null);
+    notify(`Refund issued via Stripe for ${id}`);
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Payments</h2>
-        <Button onClick={handleViewAll}>View all payments <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Inspect verified Stripe payment intents and issue refunds.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Stripe payments</h3>
-          <span className="text-caption text-body-muted">{PAYMENTS.length} payments</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Rental</th>
-                <th className="pb-3 font-semibold text-ink">Purpose</th>
-                <th className="pb-3 font-semibold text-ink">Amount</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Date</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {PAYMENTS.map((p) => (
-                <tr key={p.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{p.rental}</td>
-                  <td className="py-4 text-body text-ink">{p.purpose}</td>
-                  <td className="py-4 text-body text-ink">{p.amount}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[p.status]}`}>
-                      {p.status}
-                    </span>
-                  </td>
-                  <td className="py-4 text-body text-ink">{p.date}</td>
-                  <td className="py-4">
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleView(p.id)}>
-                        View <ChevronRight className="w-3 h-3 ml-1" />
-                      </Button>
-                      {p.status === "failed" || p.status === "processing" ? (
-                        <Button variant="ghost" size="sm" onClick={() => handleRetry(p.id)}>
-                          Retry
-                        </Button>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {payments.map((p) => (
+          <div key={p.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-body font-semibold text-ink">{p.driver} &bull; {p.amount}</h3>
+              <p className="text-caption text-body-muted">{p.desc} &bull; <span className="font-mono text-xs">{p.id}</span></p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold ${p.status === "Succeeded" ? "bg-amber text-white" : "bg-crimson/10 text-crimson"}`}>
+                {p.status}
+              </span>
+              <Button variant="ghost" size="sm" onClick={() => setSelected(p)}>Inspect</Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title="Stripe Payment Intent">
+        {selected && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+              <p><span className="text-body-muted">Intent ID:</span> <strong className="text-ink font-mono">{selected.id}</strong></p>
+              <p><span className="text-body-muted">Driver:</span> <strong className="text-ink">{selected.driver}</strong></p>
+              <p><span className="text-body-muted">Description:</span> <strong className="text-ink">{selected.desc}</strong></p>
+              <p><span className="text-body-muted">Amount:</span> <strong className="text-ink">{selected.amount}</strong></p>
+              <p><span className="text-body-muted">Date:</span> <strong className="text-ink">{selected.date}</strong></p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setSelected(null)}>Close</Button>
+              {selected.status === "Succeeded" && (
+                <Button variant="destructive" onClick={() => issueRefund(selected.id)}>Issue Stripe Refund</Button>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

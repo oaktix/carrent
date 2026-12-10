@@ -1,64 +1,57 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
-import { useAppStore } from "@/lib/store";
+import { Button, Modal } from "@/components/ui";
 
 const LOGS = [
-  { id: "al1", actor: "Emma Wilson", action: "Updated fee settings", target: "Managed-fleet fee", time: "2 hours ago" },
-  { id: "al2", actor: "Admin System", action: "Suspended user", target: "Mike Ross (u3)", time: "5 hours ago" },
-  { id: "al3", actor: "Emma Wilson", action: "Approved rental application", target: "Jane Smith — Toyota Prius Hybrid", time: "1 day ago" },
-  { id: "al4", actor: "Admin System", action: "Processed payout", target: "Alex Fleet — £2,160", time: "2 days ago" },
-  { id: "al5", actor: "Admin System", action: "Published vehicle listing", target: "2023 Tesla Model 3", time: "3 days ago" },
+  { id: "log-1", action: "fee_settings.updated", actor: "admin@carrent.co.uk", target: "Managed Fleet Fee", time: "10 mins ago", detail: "Changed default fee from 12% to 10%." },
+  { id: "log-2", action: "application.approved", actor: "ops@carrent.co.uk", target: "app-1 (Jane Smith)", time: "1 hour ago", detail: "All 3 verification documents verified and approved." },
+  { id: "log-3", action: "deposit.held", actor: "stripe_webhook", target: "pi_3Qx91", time: "3 hours ago", detail: "Idempotent Stripe webhook recorded £500 security deposit." },
 ];
 
 export default function AdminAuditLogs() {
-  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<(typeof LOGS)[number] | null>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleExportLogs = () => {
-    notify("Exporting audit logs to CSV", "success");
-  };
-
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8 max-w-4xl">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Audit logs</h2>
-        <Button onClick={handleExportLogs}>Export logs <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Immutable trail of financial, verification, and administrative actions.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Platform audit trail</h3>
-          <span className="text-caption text-body-muted">{LOGS.length} events</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Actor</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-                <th className="pb-3 font-semibold text-ink">Target</th>
-                <th className="pb-3 font-semibold text-ink">Time</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {LOGS.map((l) => (
-                <tr key={l.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{l.actor}</td>
-                  <td className="py-4 text-body text-ink">{l.action}</td>
-                  <td className="py-4 text-body text-ink">{l.target}</td>
-                  <td className="py-4 text-body text-ink">{l.time}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-3">
+        {LOGS.map((l) => (
+          <div key={l.id} className="rounded-2xl border border-hairline bg-surface-pearl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="font-mono text-xs font-semibold text-amber">{l.action}</span>
+              <p className="text-body font-medium text-ink">{l.target}</p>
+              <p className="text-caption text-body-muted">{l.actor} &bull; {l.time}</p>
+            </div>
+            <Button variant="ghost" size="sm" onClick={() => setSelected(l)}>Inspect</Button>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title="Audit Event">
+        {selected && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+              <p><span className="text-body-muted">Event:</span> <strong className="font-mono text-ink">{selected.action}</strong></p>
+              <p><span className="text-body-muted">Actor:</span> <strong className="text-ink">{selected.actor}</strong></p>
+              <p><span className="text-body-muted">Target:</span> <strong className="text-ink">{selected.target}</strong></p>
+              <p><span className="text-body-muted">Timestamp:</span> <strong className="text-ink">{selected.time}</strong></p>
+              <p><span className="text-body-muted">Details:</span> <strong className="text-ink">{selected.detail}</strong></p>
+            </div>
+            <div className="flex justify-end">
+              <Button variant="ghost" onClick={() => setSelected(null)}>Close</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

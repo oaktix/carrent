@@ -1,86 +1,88 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Modal } from "@/components/ui";
+import { Shield } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
-const FLEET = [
-  { id: "mf1", vehicle: "2022 Toyota Prius Hybrid", operator: "Jane Smith", mode: "Managed Fleet", status: "Active", location: "Glasgow" },
-  { id: "mf2", vehicle: "2023 Tesla Model 3", operator: "Sarah Lee", mode: "Managed Fleet", status: "Active", location: "Aberdeen" },
-  { id: "mf3", vehicle: "2021 Ford Focus", operator: "Mike Ross", mode: "Managed Fleet", status: "Maintenance", location: "Edinburgh" },
-  { id: "mf4", vehicle: "2021 VW Transporter", operator: "David Clark", mode: "Managed Fleet", status: "Paused", location: "Dundee" },
+const INITIAL_FLEET = [
+  { id: "mf-1", vehicle: "2022 Toyota Prius Hybrid", owner: "Alex Morgan", driver: "Jane Smith", fee: "10%", status: "Active", compliance: "Valid" },
+  { id: "mf-2", vehicle: "2023 Tesla Model 3", owner: "Clyde EV Ltd", driver: "Marcus Reid", fee: "10%", status: "Active", compliance: "Valid" },
+  { id: "mf-3", vehicle: "2021 Volkswagen Transporter", owner: "Tay Fleet Co", driver: "Unassigned", fee: "12%", status: "Attention", compliance: "MOT due in 10 days" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  Active: "bg-emerald-500/15 text-emerald-800",
-  Maintenance: "bg-amber/15 text-ink",
-  Paused: "bg-surface-pearl border border-hairline text-ink",
-  OffRoad: "bg-crimson/10 text-crimson",
-};
 
 export default function OperationsManagedFleet() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [fleet, setFleet] = useState(INITIAL_FLEET);
+  const [selected, setSelected] = useState<(typeof INITIAL_FLEET)[number] | null>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleViewFleet = () => {
-    notify("Opening managed fleet board", "info");
-  };
-
-  const handleView = (id: string) => {
-    notify(`Viewing vehicle ${id}`, "info");
+  const toggleHold = (id: string) => {
+    setFleet((prev) =>
+      prev.map((f) => {
+        if (f.id !== id) return f;
+        const next = f.status === "Active" ? "Paused" : "Active";
+        notify(`${f.vehicle} marked ${next}`);
+        return { ...f, status: next };
+      })
+    );
+    setSelected(null);
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8 max-w-4xl">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Managed fleet</h2>
-        <Button onClick={handleViewFleet}>View managed fleet <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Oversee managed vehicles, assigned drivers, and compliance alerts.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Managed vehicles</h3>
-          <span className="text-caption text-body-muted">{FLEET.length} vehicles</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Vehicle</th>
-                <th className="pb-3 font-semibold text-ink">Operator</th>
-                <th className="pb-3 font-semibold text-ink">Mode</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Location</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {FLEET.map((f) => (
-                <tr key={f.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{f.vehicle}</td>
-                  <td className="py-4 text-body text-ink">{f.operator}</td>
-                  <td className="py-4 text-body text-ink">{f.mode}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[f.status]}`}>
-                      {f.status}
-                    </span>
-                  </td>
-                  <td className="py-4 text-body text-ink">{f.location}</td>
-                  <td className="py-4">
-                    <Button variant="ghost" size="sm" onClick={() => handleView(f.id)}>
-                      View <ChevronRight className="w-3 h-3 ml-1" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {fleet.map((f) => (
+          <div key={f.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-bone border border-hairline flex items-center justify-center shrink-0">
+                <Shield className="w-5 h-5 text-ink" />
+              </div>
+              <div>
+                <h3 className="text-body font-semibold text-ink">{f.vehicle}</h3>
+                <p className="text-caption text-body-muted">
+                  Owner: {f.owner} &bull; Driver: {f.driver} &bull; Compliance: {f.compliance}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold ${f.status === "Active" ? "bg-amber text-white" : "bg-crimson/10 text-crimson"}`}>
+                {f.status}
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => setSelected(f)}>
+                Manage
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected ? selected.vehicle : "Managed Vehicle"}>
+        {selected && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+              <p><span className="text-body-muted">Owner:</span> <strong className="text-ink">{selected.owner}</strong></p>
+              <p><span className="text-body-muted">Current Driver:</span> <strong className="text-ink">{selected.driver}</strong></p>
+              <p><span className="text-body-muted">Management Fee:</span> <strong className="text-ink">{selected.fee}</strong></p>
+              <p><span className="text-body-muted">Compliance:</span> <strong className="text-ink">{selected.compliance}</strong></p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setSelected(null)}>Close</Button>
+              <Button onClick={() => toggleHold(selected.id)}>
+                {selected.status === "Active" ? "Pause Operations" : "Activate Vehicle"}
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

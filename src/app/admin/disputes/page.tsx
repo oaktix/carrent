@@ -1,96 +1,80 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Modal, Textarea } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 
-const DISPUTES = [
-  { id: "ds1", rental: "Toyota Prius Hybrid — Jane Smith", type: "Deposit deduction", amount: "£150", status: "open", reported: "Mar 8, 2024" },
-  { id: "ds2", rental: "Ford Focus — Mike Ross", type: "Damage claim", amount: "£400", status: "under-review", reported: "Mar 10, 2024" },
-  { id: "ds3", rental: "Tesla Model 3 — Sarah Lee", type: "Late return fee", amount: "£80", status: "resolved", reported: "Mar 5, 2024" },
+const INITIAL_DISPUTES = [
+  { id: "dsp-1", title: "Return scuff deduction (£120)", driver: "Callum Fraser", vehicle: "2021 Ford Focus", summary: "Driver disputes rear bumper mark; handover vs return photos attached.", status: "Open" },
+  { id: "dsp-2", title: "Late weekly payment fee", driver: "Marcus Reid", vehicle: "2023 Tesla Model 3", summary: "Bank card expired during scheduled billing; card now updated.", status: "Resolved" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  open: "bg-amber/15 text-ink",
-  "under-review": "bg-surface-pearl border border-hairline text-ink",
-  resolved: "bg-emerald-500/15 text-emerald-800",
-  closed: "bg-surface-pearl border border-hairline text-ink",
-};
 
 export default function AdminDisputes() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [disputes, setDisputes] = useState(INITIAL_DISPUTES);
+  const [selected, setSelected] = useState<(typeof INITIAL_DISPUTES)[number] | null>(null);
+  const [resolution, setResolution] = useState("");
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleManage = () => {
-    notify("Opening dispute center", "info");
-  };
-
-  const handleView = (id: string) => {
-    notify(`Viewing dispute ${id}`, "info");
-  };
-
-  const handleResolve = (id: string) => {
-    notify(`Dispute ${id} resolved`, "success");
+  const resolve = (id: string, outcome: string) => {
+    setDisputes((prev) => prev.map((d) => (d.id === id ? { ...d, status: "Resolved" } : d)));
+    setSelected(null);
+    setResolution("");
+    notify(`Dispute ${id} resolved (${outcome})`);
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Disputes</h2>
-        <Button onClick={handleManage}>Manage disputes <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Review deposit, damage, and billing disputes with audit trail.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Deposit deductions & disputes</h3>
-          <span className="text-caption text-body-muted">{DISPUTES.length} disputes</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Rental</th>
-                <th className="pb-3 font-semibold text-ink">Type</th>
-                <th className="pb-3 font-semibold text-ink">Amount</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Reported</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {DISPUTES.map((d) => (
-                <tr key={d.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{d.rental}</td>
-                  <td className="py-4 text-body text-ink">{d.type}</td>
-                  <td className="py-4 text-body text-ink">{d.amount}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[d.status]}`}>
-                      {d.status.replace("-", " ").replace(/\b\w/g, (l) => l.toUpperCase())}
-                    </span>
-                  </td>
-                  <td className="py-4 text-body text-ink">{d.reported}</td>
-                  <td className="py-4">
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleView(d.id)}>
-                        View <ChevronRight className="w-3 h-3 ml-1" />
-                      </Button>
-                      {d.status !== "resolved" && d.status !== "closed" ? (
-                        <Button variant="ghost" size="sm" onClick={() => handleResolve(d.id)}>
-                          Resolve
-                        </Button>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {disputes.map((d) => (
+          <div key={d.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-body font-semibold text-ink">{d.title}</h3>
+              <p className="text-caption text-body-muted">{d.driver} &bull; {d.vehicle}</p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold ${d.status === "Resolved" ? "bg-amber text-white" : "bg-crimson/10 text-crimson"}`}>
+                {d.status}
+              </span>
+              <Button variant="ghost" size="sm" onClick={() => setSelected(d)}>
+                {d.status === "Resolved" ? "View" : "Resolve"}
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected ? selected.title : "Dispute"}>
+        {selected && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+              <p><span className="text-body-muted">Driver:</span> <strong className="text-ink">{selected.driver}</strong></p>
+              <p><span className="text-body-muted">Vehicle:</span> <strong className="text-ink">{selected.vehicle}</strong></p>
+              <p className="text-body-muted pt-1">{selected.summary}</p>
+            </div>
+            {selected.status !== "Resolved" && (
+              <Textarea label="Resolution notes" placeholder="Record decision and reason…" value={resolution} onChange={(e) => setResolution(e.target.value)} />
+            )}
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setSelected(null)}>Close</Button>
+              {selected.status !== "Resolved" && (
+                <>
+                  <Button variant="ghost" onClick={() => resolve(selected.id, "Driver Favoured")}>Waive Charge</Button>
+                  <Button onClick={() => resolve(selected.id, "Deduction Upheld")}>Confirm Deduction</Button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

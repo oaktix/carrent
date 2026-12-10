@@ -1,95 +1,67 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Modal } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 
-const COMPLIANCE = [
-  { id: "c1", vehicle: "2022 Toyota Prius Hybrid", doc: "Insurance", expiry: "Jun 15, 2024", status: "valid" },
-  { id: "c2", vehicle: "2021 Ford Focus", doc: "MOT", expiry: "Sep 1, 2024", status: "valid" },
-  { id: "c3", vehicle: "2023 Tesla Model 3", doc: "Private-hire licence", expiry: "Dec 31, 2024", status: "valid" },
-  { id: "c4", vehicle: "2022 BMW 3 Series", doc: "Insurance", expiry: "Apr 10, 2024", status: "expiring_soon" },
-  { id: "c5", vehicle: "2021 VW Transporter", doc: "MOT", expiry: "Feb 28, 2024", status: "expired" },
+const INITIAL_ITEMS = [
+  { id: "cmp-1", entity: "2021 Volkswagen Transporter", issue: "MOT expiring in 10 days", owner: "Tay Fleet Co", status: "Warning" },
+  { id: "cmp-2", entity: "Driver: Mike Ross", issue: "Glasgow PHV Badge awaiting review", owner: "Driver Verification", status: "Pending" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  valid: "bg-emerald-500/15 text-emerald-800",
-  expiring_soon: "bg-amber/15 text-ink",
-  expired: "bg-crimson/10 text-crimson",
-};
 
 export default function AdminCompliance() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [items, setItems] = useState(INITIAL_ITEMS);
+  const [selected, setSelected] = useState<(typeof INITIAL_ITEMS)[number] | null>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleViewCompliance = () => {
-    notify("Opening compliance center", "info");
-  };
-
-  const handleView = (id: string) => {
-    notify(`Viewing compliance record ${id}`, "info");
-  };
-
-  const handleRenew = (id: string) => {
-    notify(`Sending renewal reminder for ${id}`, "success");
+  const updateItem = (id: string, status: string, entity: string) => {
+    setItems((prev) => prev.map((c) => (c.id === id ? { ...c, status } : c)));
+    setSelected(null);
+    notify(`${entity} compliance marked ${status}`);
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Compliance</h2>
-        <Button onClick={handleViewCompliance}>View compliance <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Monitor expiry alerts and enforce listing/rental compliance blocks.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Vehicle compliance records</h3>
-          <span className="text-caption text-body-muted">{COMPLIANCE.length} records</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Vehicle</th>
-                <th className="pb-3 font-semibold text-ink">Document</th>
-                <th className="pb-3 font-semibold text-ink">Expiry</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {COMPLIANCE.map((c) => (
-                <tr key={c.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{c.vehicle}</td>
-                  <td className="py-4 text-body text-ink">{c.doc}</td>
-                  <td className="py-4 text-body text-ink">{c.expiry}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[c.status]}`}>
-                      {c.status.replace("_", " ").replace(/\b\w/g, (l) => l.toUpperCase())}
-                    </span>
-                  </td>
-                  <td className="py-4">
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleView(c.id)}>
-                        View <ChevronRight className="w-3 h-3 ml-1" />
-                      </Button>
-                      {(c.status === "expiring_soon" || c.status === "expired") && (
-                        <Button variant="ghost" size="sm" onClick={() => handleRenew(c.id)}>
-                          Remind
-                        </Button>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {items.map((c) => (
+          <div key={c.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-body font-semibold text-ink">{c.entity}</h3>
+              <p className="text-caption text-body-muted">{c.issue} &bull; {c.owner}</p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold ${c.status === "Cleared" ? "bg-amber text-white" : "bg-crimson/10 text-crimson"}`}>
+                {c.status}
+              </span>
+              <Button variant="ghost" size="sm" onClick={() => setSelected(c)}>Review</Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title="Compliance Review">
+        {selected && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+              <p><span className="text-body-muted">Subject:</span> <strong className="text-ink">{selected.entity}</strong></p>
+              <p><span className="text-body-muted">Alert:</span> <strong className="text-ink">{selected.issue}</strong></p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => updateItem(selected.id, "Suspended", selected.entity)}>Suspend Listing</Button>
+              <Button onClick={() => updateItem(selected.id, "Cleared", selected.entity)}>Mark Cleared</Button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

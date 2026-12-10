@@ -1,94 +1,73 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Modal } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 
-const PAYOUTS = [
-  { id: "pt1", owner: "Alex Fleet", amount: "£2,160", status: "paid", paidAt: "Mar 10, 2024" },
-  { id: "pt2", owner: "Alex Fleet", amount: "£2,160", status: "paid", paidAt: "Mar 3, 2024" },
-  { id: "pt3", owner: "Sarah Lee", amount: "£2,520", status: "pending", paidAt: "Mar 17, 2024" },
-  { id: "pt4", owner: "Sarah Lee", amount: "£2,100", status: "paid", paidAt: "Mar 3, 2024" },
+const INITIAL_PAYOUTS = [
+  { id: "po-1", owner: "Alex Morgan", gross: "£800", fee: "-£80", net: "£720", status: "Pending" },
+  { id: "po-2", owner: "Clyde EV Ltd", gross: "£1,050", fee: "-£105", net: "£945", status: "Paid" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  paid: "bg-emerald-500/15 text-emerald-800",
-  pending: "bg-surface-pearl border border-hairline text-ink",
-  failed: "bg-crimson/10 text-crimson",
-};
 
 export default function AdminPayouts() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [payouts, setPayouts] = useState(INITIAL_PAYOUTS);
+  const [selected, setSelected] = useState<(typeof INITIAL_PAYOUTS)[number] | null>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleManage = () => {
-    notify("Opening payout management", "info");
-  };
-
-  const handleView = (id: string) => {
-    notify(`Viewing payout ${id}`, "info");
-  };
-
-  const handlePay = (id: string) => {
-    notify(`Payout ${id} sent to Stripe`, "success");
+  const release = (id: string, owner: string) => {
+    setPayouts((prev) => prev.map((p) => (p.id === id ? { ...p, status: "Paid" } : p)));
+    setSelected(null);
+    notify(`Payout released to ${owner}`);
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
-        <h2 className="text-display-lg font-semibold tracking-tight text-ink">Payouts</h2>
-        <Button onClick={handleManage}>Manage payouts <ChevronRight className="w-4 h-4 ml-2" /></Button>
+    <div ref={contentRef} className="space-y-8">
+      <div>
+        <h2 className="text-display-lg font-semibold tracking-tight text-ink">Owner payouts</h2>
+        <p className="text-caption text-body-muted">Review owner statements and release Stripe Connect transfers.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Owner payouts</h3>
-          <span className="text-caption text-body-muted">{PAYOUTS.length} payouts</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Owner</th>
-                <th className="pb-3 font-semibold text-ink">Amount</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Paid At</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {PAYOUTS.map((p) => (
-                <tr key={p.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{p.owner}</td>
-                  <td className="py-4 text-body text-ink">{p.amount}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[p.status]}`}>
-                      {p.status}
-                    </span>
-                  </td>
-                  <td className="py-4 text-body text-ink">{p.paidAt}</td>
-                  <td className="py-4">
-                    <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" onClick={() => handleView(p.id)}>
-                        View <ChevronRight className="w-3 h-3 ml-1" />
-                      </Button>
-                      {p.status === "pending" ? (
-                        <Button variant="ghost" size="sm" onClick={() => handlePay(p.id)}>
-                          Pay
-                        </Button>
-                      ) : null}
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {payouts.map((p) => (
+          <div key={p.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="text-body font-semibold text-ink">{p.owner} &bull; {p.net}</h3>
+              <p className="text-caption text-body-muted">Gross {p.gross} &bull; Platform fee {p.fee}</p>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold ${p.status === "Paid" ? "bg-amber text-white" : "bg-amber/15 text-ink"}`}>
+                {p.status}
+              </span>
+              <Button variant="ghost" size="sm" onClick={() => setSelected(p)}>
+                {p.status === "Paid" ? "Statement" : "Review & Pay"}
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title="Owner Payout Statement">
+        {selected && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+              <div className="flex justify-between"><span className="text-body-muted">Owner</span><strong className="text-ink">{selected.owner}</strong></div>
+              <div className="flex justify-between"><span className="text-body-muted">Gross Rental</span><strong className="text-ink">{selected.gross}</strong></div>
+              <div className="flex justify-between"><span className="text-body-muted">Platform Fee</span><strong className="text-ink">{selected.fee}</strong></div>
+              <div className="flex justify-between pt-2 border-t border-hairline"><span className="text-ink font-semibold">Net Transfer</span><strong className="text-amber">{selected.net}</strong></div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setSelected(null)}>Close</Button>
+              {selected.status !== "Paid" && (
+                <Button onClick={() => release(selected.id, selected.owner)}>Release Payout</Button>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -1,88 +1,105 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Input, Modal } from "@/components/ui";
+import { Wrench } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
-const JOBS = [
-  { id: "m1", title: "Brake inspection", vehicle: "2022 Toyota Prius Hybrid", status: "Scheduled", date: "Mar 12, 2024", urgency: "Medium" },
-  { id: "m2", title: "Oil change", vehicle: "2021 Ford Focus", status: "In Progress", date: "Mar 10, 2024", urgency: "Low" },
-  { id: "m3", title: "Tyre replacement", vehicle: "2023 Tesla Model 3", status: "Reported", date: "Mar 14, 2024", urgency: "High" },
-  { id: "m4", title: "Windscreen repair", vehicle: "2022 BMW 3 Series", status: "Awaiting parts", date: "Mar 15, 2024", urgency: "Medium" },
+const INITIAL_JOBS = [
+  { id: "m1", title: "Brake pad replacement", vehicle: "2022 Toyota Prius Hybrid", mechanic: "Clyde Garage Ltd", status: "Scheduled", date: "Dec 12" },
+  { id: "m2", title: "Annual PHV safety check", vehicle: "2023 Tesla Model 3", mechanic: "Unassigned", status: "Open", date: "Dec 13" },
+  { id: "m3", title: "Tyre rotation & alignment", vehicle: "2021 Volkswagen Transporter", mechanic: "Dundee Tyres", status: "In Progress", date: "Dec 10" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  Scheduled: "bg-amber/15 text-ink",
-  "In Progress": "bg-surface-pearl border border-hairline text-ink",
-  Reported: "bg-amber/15 text-ink",
-  "Awaiting parts": "bg-surface-pearl border border-hairline text-ink",
-  Completed: "bg-emerald-500/15 text-emerald-800",
-  Rejected: "bg-crimson/10 text-crimson",
-};
 
 export default function OperationsMaintenance() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [jobs, setJobs] = useState(INITIAL_JOBS);
+  const [selected, setSelected] = useState<(typeof INITIAL_JOBS)[number] | null>(null);
+  const [mechanic, setMechanic] = useState("");
+  const [status, setStatus] = useState("In Progress");
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleViewJobs = () => {
-    notify("Opening maintenance board", "info");
+  const openModal = (job: (typeof INITIAL_JOBS)[number]) => {
+    setSelected(job);
+    setMechanic(job.mechanic);
+    setStatus(job.status);
   };
 
-  const handleView = (id: string) => {
-    notify(`Viewing job ${id}`, "info");
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    setJobs((prev) =>
+      prev.map((j) => (j.id === selected.id ? { ...j, mechanic, status } : j))
+    );
+    notify(`Updated work order: ${selected.title}`);
+    setSelected(null);
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8 max-w-3xl">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Maintenance</h2>
-        <Button onClick={handleViewJobs}>View jobs <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Assign service partners and track open maintenance work orders.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Open maintenance jobs</h3>
-          <span className="text-caption text-body-muted">{JOBS.length} jobs</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Job</th>
-                <th className="pb-3 font-semibold text-ink">Vehicle</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Date</th>
-                <th className="pb-3 font-semibold text-ink">Urgency</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {JOBS.map((j) => (
-                <tr key={j.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{j.title}</td>
-                  <td className="py-4 text-body text-ink">{j.vehicle}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[j.status]}`}>
-                      {j.status}
-                    </span>
-                  </td>
-                  <td className="py-4 text-body text-ink">{j.date}</td>
-                  <td className="py-4 text-body text-ink">{j.urgency}</td>
-                  <td className="py-4">
-                    <Button variant="ghost" size="sm" onClick={() => handleView(j.id)}>
-                      View <ChevronRight className="w-3 h-3 ml-1" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {jobs.map((j) => (
+          <div key={j.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-bone border border-hairline flex items-center justify-center shrink-0">
+                <Wrench className="w-5 h-5 text-ink" />
+              </div>
+              <div>
+                <h3 className="text-body font-semibold text-ink">{j.title}</h3>
+                <p className="text-caption text-body-muted">
+                  {j.vehicle} &bull; Partner: {j.mechanic} &bull; {j.date}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold ${j.status === "Completed" ? "bg-amber text-white" : "bg-amber/15 text-ink"}`}>
+                {j.status}
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => openModal(j)}>
+                Update Job
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected ? selected.title : "Work Order"}>
+        {selected && (
+          <form onSubmit={handleSave} className="space-y-4">
+            <Input
+              label="Assigned mechanic / service partner"
+              value={mechanic}
+              onChange={(e) => setMechanic(e.target.value)}
+              required
+            />
+            <div className="flex flex-col gap-1.5">
+              <label className="text-caption font-semibold text-ink">Work order status</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                className="h-12 w-full rounded-lg border border-hairline-strong bg-bone text-ink px-4 text-body focus:outline-none focus:ring-2 focus:ring-amber"
+              >
+                <option value="Open">Open</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={() => setSelected(null)}>Cancel</Button>
+              <Button type="submit">Save Work Order</Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

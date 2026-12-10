@@ -1,85 +1,96 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Input, Modal, Textarea } from "@/components/ui";
+import { Calendar } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
-const RETURNS = [
-  { id: "rt1", vehicle: "2023 Tesla Model 3", driver: "Sarah Lee", time: "Today • 3:00 PM", location: "Aberdeen Hub", status: "scheduled" },
-  { id: "rt2", vehicle: "2022 Toyota Prius Hybrid", driver: "Jane Smith", time: "Mar 20 • 9:00 AM", location: "Glasgow Depot", status: "pending" },
-  { id: "rt3", vehicle: "2021 Ford Focus", driver: "Mike Ross", time: "Mar 19 • 2:00 PM", location: "Edinburgh", status: "completed" },
+const INITIAL_RETURNS = [
+  { id: "ret-1", vehicle: "2021 Ford Focus", driver: "Callum Fraser", slot: "Dec 12 • 4:00 PM", deposit: "£400", status: "scheduled" },
+  { id: "ret-2", vehicle: "2022 Nissan Leaf", driver: "Amina Patel", slot: "Dec 14 • 11:00 AM", deposit: "£450", status: "scheduled" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  scheduled: "bg-amber/15 text-ink",
-  pending: "bg-surface-pearl border border-hairline text-ink",
-  completed: "bg-emerald-500/15 text-emerald-800",
-  overdue: "bg-crimson/10 text-crimson",
-};
 
 export default function OperationsReturnSchedule() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [returns, setReturns] = useState(INITIAL_RETURNS);
+  const [selected, setSelected] = useState<(typeof INITIAL_RETURNS)[number] | null>(null);
+  const [deduction, setDeduction] = useState("0");
+  const [notes, setNotes] = useState("");
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleViewReturns = () => {
-    notify("Viewing return calendar", "info");
-  };
-
-  const handleStartInspection = (vehicle: string) => {
-    notify(`Starting return inspection for ${vehicle}`, "success");
+  const handleSettle = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selected) return;
+    setReturns((prev) => prev.map((r) => (r.id === selected.id ? { ...r, status: "settled" } : r)));
+    notify(`Return finalised & deposit settled for ${selected.vehicle}`);
+    setSelected(null);
+    setDeduction("0");
+    setNotes("");
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8 max-w-3xl">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Return schedule</h2>
-        <Button onClick={handleViewReturns}>View returns <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Process vehicle returns and settle security deposits.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Upcoming vehicle returns</h3>
-          <span className="text-caption text-body-muted">{RETURNS.length} scheduled</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Vehicle</th>
-                <th className="pb-3 font-semibold text-ink">Driver</th>
-                <th className="pb-3 font-semibold text-ink">Time</th>
-                <th className="pb-3 font-semibold text-ink">Location</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {RETURNS.map((r) => (
-                <tr key={r.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{r.vehicle}</td>
-                  <td className="py-4 text-body text-ink">{r.driver}</td>
-                  <td className="py-4 text-body text-ink">{r.time}</td>
-                  <td className="py-4 text-body text-ink">{r.location}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[r.status]}`}>
-                      {r.status}
-                    </span>
-                  </td>
-                  <td className="py-4">
-                    <Button variant="ghost" size="sm" onClick={() => handleStartInspection(r.vehicle)}>
-                      Start Inspection <ChevronRight className="w-3 h-3 ml-1" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {returns.map((r) => (
+          <div key={r.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-bone border border-hairline flex items-center justify-center shrink-0">
+                <Calendar className="w-5 h-5 text-ink" />
+              </div>
+              <div>
+                <h3 className="text-body font-semibold text-ink">{r.vehicle}</h3>
+                <p className="text-caption text-body-muted">
+                  Driver: {r.driver} &bull; {r.slot} &bull; Deposit {r.deposit}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold capitalize ${r.status === "settled" ? "bg-amber text-white" : "bg-amber/15 text-ink"}`}>
+                {r.status}
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => setSelected(r)}>
+                {r.status === "settled" ? "View" : "Process Return"}
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title={selected ? `Return: ${selected.vehicle}` : "Process Return"}>
+        {selected && (
+          <form onSubmit={handleSettle} className="space-y-4">
+            <div className="p-4 rounded-xl bg-bone border border-hairline space-y-1.5 text-caption">
+              <p><span className="text-body-muted">Driver:</span> <strong className="text-ink">{selected.driver}</strong></p>
+              <p><span className="text-body-muted">Held Deposit:</span> <strong className="text-ink">{selected.deposit}</strong></p>
+            </div>
+            <Input
+              label="Deposit deduction (£)"
+              type="number"
+              min={0}
+              value={deduction}
+              onChange={(e) => setDeduction(e.target.value)}
+            />
+            <Textarea
+              label="Return inspection & settlement notes"
+              placeholder="Document condition vs handover record…"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" onClick={() => setSelected(null)}>Cancel</Button>
+              <Button type="submit">Finalise &amp; Settle Deposit</Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </div>
   );
 }

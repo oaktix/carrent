@@ -1,88 +1,83 @@
 "use client";
 
+import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
-import { useRef } from "react";
-import { Button } from "@/components/ui";
-import { ChevronRight } from "lucide-react";
+import { Button, Modal } from "@/components/ui";
+import { Car } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
-const RENTALS = [
-  { id: "op1", driver: "Jane Smith", vehicle: "2022 Toyota Prius Hybrid", status: "active", rate: "£280/wk", payment: "Paid", location: "Glasgow" },
-  { id: "op2", driver: "Mike Ross", vehicle: "2021 Ford Focus", status: "scheduled", rate: "£220/wk", payment: "Pending", location: "Edinburgh" },
-  { id: "op3", driver: "Sarah Lee", vehicle: "2023 Tesla Model 3", status: "active", rate: "£350/wk", payment: "Paid", location: "Aberdeen" },
-  { id: "op4", driver: "David Clark", vehicle: "2022 BMW 3 Series", status: "pending_agreement", rate: "£320/wk", payment: "—", location: "Glasgow" },
+const INITIAL_RENTALS = [
+  { id: "op-r1", vehicle: "2022 Toyota Prius Hybrid", driver: "Jane Smith", rate: "£280/wk", paymentStatus: "Paid", status: "Active" },
+  { id: "op-r2", vehicle: "2023 Tesla Model 3", driver: "Marcus Reid", rate: "£350/wk", paymentStatus: "Overdue (£350)", status: "Overdue" },
 ];
-
-const STATUS_BADGE: Record<string, string> = {
-  active: "bg-amber/15 text-ink",
-  scheduled: "bg-surface-pearl border border-hairline text-ink",
-  "pending_agreement": "bg-amber/15 text-ink",
-  completed: "bg-emerald-500/15 text-emerald-800",
-};
 
 export default function OperationsRentals() {
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
+  const [rentals, setRentals] = useState(INITIAL_RENTALS);
+  const [selected, setSelected] = useState<(typeof INITIAL_RENTALS)[number] | null>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleManage = () => {
-    notify("Opening rental management", "info");
-  };
-
-  const handleView = (id: string) => {
-    notify(`Viewing rental ${id}`, "info");
+  const markPaid = (id: string) => {
+    setRentals((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, paymentStatus: "Paid", status: "Active" } : r))
+    );
+    notify("Payment recorded and rental status updated");
+    setSelected(null);
   };
 
   return (
-    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
+    <div ref={contentRef} className="space-y-8 max-w-4xl">
+      <div>
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Rentals</h2>
-        <Button onClick={handleManage}>Manage rentals <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <p className="text-caption text-body-muted">Monitor active contracts and resolve overdue rental payments.</p>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-body font-semibold text-ink">Managed-fleet rentals</h3>
-          <span className="text-caption text-body-muted">{RENTALS.length} rentals</span>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-caption">
-            <thead>
-              <tr className="border-b border-hairline">
-                <th className="pb-3 font-semibold text-ink">Driver</th>
-                <th className="pb-3 font-semibold text-ink">Vehicle</th>
-                <th className="pb-3 font-semibold text-ink">Status</th>
-                <th className="pb-3 font-semibold text-ink">Rate</th>
-                <th className="pb-3 font-semibold text-ink">Payment</th>
-                <th className="pb-3 font-semibold text-ink">Location</th>
-                <th className="pb-3 font-semibold text-ink">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-bone/30">
-              {RENTALS.map((r) => (
-                <tr key={r.id} className="hover:bg-bone/30 transition-colors">
-                  <td className="py-4 text-body text-ink">{r.driver}</td>
-                  <td className="py-4 text-body text-ink">{r.vehicle}</td>
-                  <td className="py-4">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[r.status]}`}>
-                      {r.status.replace("_", " ").replace(/\b\w/g, (l) => l.toUpperCase())}
-                    </span>
-                  </td>
-                  <td className="py-4 text-body text-ink">{r.rate}</td>
-                  <td className="py-4 text-body text-ink">{r.payment}</td>
-                  <td className="py-4 text-body text-ink">{r.location}</td>
-                  <td className="py-4">
-                    <Button variant="ghost" size="sm" onClick={() => handleView(r.id)}>
-                      View <ChevronRight className="w-3 h-3 ml-1" />
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-4">
+        {rentals.map((r) => (
+          <div key={r.id} className="rounded-2xl border border-hairline bg-surface-pearl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-xl bg-bone border border-hairline flex items-center justify-center shrink-0">
+                <Car className="w-5 h-5 text-ink" />
+              </div>
+              <div>
+                <h3 className="text-body font-semibold text-ink">{r.vehicle}</h3>
+                <p className="text-caption text-body-muted">
+                  Driver: {r.driver} &bull; {r.rate} &bull; {r.paymentStatus}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5">
+              <span className={`px-2.5 py-1 rounded-pill text-xs font-semibold ${r.status === "Active" ? "bg-amber text-white" : "bg-crimson/10 text-crimson"}`}>
+                {r.status}
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => setSelected(r)}>
+                Manage
+              </Button>
+            </div>
+          </div>
+        ))}
       </div>
+
+      <Modal open={!!selected} onClose={() => setSelected(null)} title="Manage Rental">
+        {selected && (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+              <p><span className="text-body-muted">Vehicle:</span> <strong className="text-ink">{selected.vehicle}</strong></p>
+              <p><span className="text-body-muted">Driver:</span> <strong className="text-ink">{selected.driver}</strong></p>
+              <p><span className="text-body-muted">Weekly Rate:</span> <strong className="text-ink">{selected.rate}</strong></p>
+              <p><span className="text-body-muted">Payment Status:</span> <strong className="text-ink">{selected.paymentStatus}</strong></p>
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button variant="ghost" onClick={() => setSelected(null)}>Close</Button>
+              {selected.status === "Overdue" && (
+                <Button onClick={() => markPaid(selected.id)}>Record Payment</Button>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
