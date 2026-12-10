@@ -36,6 +36,16 @@ interface AppStoreContextValue {
   updateApplicationStatus: (id: string, status: RentalApplication["status"]) => void;
   docs: VerificationDoc[];
   submitDoc: (name: string, fileName?: string) => void;
+  driverPass: {
+    verified: boolean;
+    badgeAuthority: string;
+    dvlaCheckCode: string;
+  };
+  updateDriverPass: (badgeAuthority: string, dvlaCheckCode: string) => void;
+  ownerRepairCap: number;
+  setOwnerRepairCap: (cap: number) => void;
+  autoPauseOnExpiry: boolean;
+  setAutoPauseOnExpiry: (enabled: boolean) => void;
   notify: (message: string, tone?: ToastItem["tone"]) => void;
 }
 
@@ -48,7 +58,7 @@ const INITIAL_APPLICATIONS: RentalApplication[] = [
     weeklyRate: "£280",
     startDate: "2026-12-14",
     term: "4 weeks",
-    docsStatus: "3/3 verified",
+    docsStatus: "Verified Driver Pass",
     status: "pending",
   },
   {
@@ -77,8 +87,8 @@ const INITIAL_APPLICATIONS: RentalApplication[] = [
 
 const INITIAL_DOCS: VerificationDoc[] = [
   { id: "d1", name: "Driving licence", status: "approved", required: true, fileName: "uk-licence-front.pdf" },
-  { id: "d2", name: "Private-hire badge", status: "submitted", required: true, fileName: "glasgow-phv-badge.pdf" },
-  { id: "d3", name: "Proof of address", status: "not-submitted", required: true },
+  { id: "d2", name: "Private-hire badge", status: "approved", required: true, fileName: "glasgow-phv-badge.pdf" },
+  { id: "d3", name: "Proof of address", status: "submitted", required: true, fileName: "council-tax-bill.pdf" },
   { id: "d4", name: "Insurance evidence", status: "under-review", required: false, fileName: "policy-schedule.pdf" },
 ];
 
@@ -87,6 +97,13 @@ const AppStoreContext = createContext<AppStoreContextValue | null>(null);
 export function AppStoreProvider({ children }: { children: ReactNode }) {
   const [applications, setApplications] = useState<RentalApplication[]>(INITIAL_APPLICATIONS);
   const [docs, setDocs] = useState<VerificationDoc[]>(INITIAL_DOCS);
+  const [driverPass, setDriverPass] = useState({
+    verified: true,
+    badgeAuthority: "Glasgow",
+    dvlaCheckCode: "AB12 CD34",
+  });
+  const [ownerRepairCap, setOwnerRepairCap] = useState(150);
+  const [autoPauseOnExpiry, setAutoPauseOnExpiry] = useState(true);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const notify = useCallback((message: string, tone: ToastItem["tone"] = "success") => {
@@ -131,6 +148,14 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
     [notify]
   );
 
+  const updateDriverPass = useCallback(
+    (badgeAuthority: string, dvlaCheckCode: string) => {
+      setDriverPass((prev) => ({ ...prev, badgeAuthority, dvlaCheckCode }));
+      notify(`Driver Pass updated (${badgeAuthority} • DVLA code saved)`);
+    },
+    [notify]
+  );
+
   return (
     <AppStoreContext.Provider
       value={{
@@ -139,6 +164,12 @@ export function AppStoreProvider({ children }: { children: ReactNode }) {
         updateApplicationStatus,
         docs,
         submitDoc,
+        driverPass,
+        updateDriverPass,
+        ownerRepairCap,
+        setOwnerRepairCap,
+        autoPauseOnExpiry,
+        setAutoPauseOnExpiry,
         notify,
       }}
     >

@@ -29,7 +29,7 @@ const INITIAL_FLEET = [
 export default function OwnerDashboard() {
   const contentRef = useRef<HTMLDivElement>(null);
   const [fleet, setFleet] = useState(INITIAL_FLEET);
-  const { notify } = useAppStore();
+  const { notify, ownerRepairCap } = useAppStore();
 
   useGsapReveal(contentRef, ":scope > *", []);
 
@@ -122,11 +122,11 @@ export default function OwnerDashboard() {
 
           <div className="lg:col-span-4 space-y-6">
             <SpotlightCard className="p-6">
-              <h2 className="text-body font-semibold text-ink mb-4">Fleet Utilisation</h2>
+              <h2 className="text-body font-semibold text-ink mb-4">Fleet Utilisation &amp; Yield</h2>
               <ProgressRing
                 percent={84}
-                label="84% utilised"
-                sublabel="2 of 3 vehicles on active weekly contracts"
+                label="26 days earning • 5 days idle"
+                sublabel={`Auto-approve repair cap: £${ownerRepairCap} (minimises downtime)`}
               />
             </SpotlightCard>
 

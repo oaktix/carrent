@@ -17,8 +17,6 @@ export default function OperationsDashboard() {
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleHandoverSchedule = () => notify("Opening handover schedule", "info");
-
   return (
     <div ref={contentRef} className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -31,7 +29,7 @@ export default function OperationsDashboard() {
             Coordinate driver verification, vehicle handovers, inspections, and open maintenance jobs.
           </p>
         </div>
-        <Button onClick={handleHandoverSchedule} size="sm">Handover Schedule</Button>
+        <Button size="sm">Handover Schedule</Button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -119,7 +117,7 @@ export default function OperationsDashboard() {
                         Approve
                       </Button>
                       <Link href="/operations/driver-verification">
-                        <Button variant="ghost" size="sm" onClick={() => notify("Inspecting documents", "info")}>
+                        <Button variant="ghost" size="sm">
                           Inspect Docs
                         </Button>
                       </Link>
@@ -147,7 +145,7 @@ export default function OperationsDashboard() {
                   </p>
                 </div>
                 <Link href="/operations/inspections">
-                  <Button variant="ghost" size="sm" onClick={() => notify("Starting inspection", "info")}>
+                  <Button variant="ghost" size="sm">
                     Start Inspection
                   </Button>
                 </Link>

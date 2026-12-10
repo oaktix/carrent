@@ -44,8 +44,6 @@ export default function DriverDashboard() {
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleNotifications = () => notify("Opening notifications", "info");
-  const handlePayRent = () => notify("Opening payment portal", "info");
 
   const filteredActivity = ACTIVITY.filter((item) =>
     filter === "all" ? true : item.category === filter
@@ -65,11 +63,11 @@ export default function DriverDashboard() {
         </div>
         <div className="flex items-center gap-2.5">
           <Link href="/driver/notifications">
-            <Button variant="ghost" size="sm" onClick={handleNotifications}>Notifications</Button>
+            <Button variant="ghost" size="sm">Notifications</Button>
           </Link>
           <MagneticWrap>
             <Link href="/driver/payments">
-              <Button size="sm" onClick={handlePayRent}>Pay Weekly Rent</Button>
+              <Button size="sm">Pay Weekly Rent</Button>
             </Link>
           </MagneticWrap>
         </div>

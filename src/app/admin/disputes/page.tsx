@@ -60,6 +60,16 @@ export default function AdminDisputes() {
               <p><span className="text-body-muted">Vehicle:</span> <strong className="text-ink">{selected.vehicle}</strong></p>
               <p className="text-body-muted pt-1">{selected.summary}</p>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-2.5 rounded-xl bg-bone border border-hairline">
+                <span className="block text-[11px] font-semibold text-body-muted mb-1">Handover Photo</span>
+                <img src="/images/vehicles/focus.jpg" alt="Handover" className="w-full h-24 object-cover rounded-lg" />
+              </div>
+              <div className="p-2.5 rounded-xl bg-bone border border-hairline">
+                <span className="block text-[11px] font-semibold text-body-muted mb-1">Return Photo</span>
+                <img src="/images/vehicles/focus.jpg" alt="Return" className="w-full h-24 object-cover rounded-lg" />
+              </div>
+            </div>
             {selected.status !== "Resolved" && (
               <Textarea label="Resolution notes" placeholder="Record decision and reason…" value={resolution} onChange={(e) => setResolution(e.target.value)} />
             )}

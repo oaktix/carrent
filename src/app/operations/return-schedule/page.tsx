@@ -71,6 +71,18 @@ export default function OperationsReturnSchedule() {
               <p><span className="text-body-muted">Driver:</span> <strong className="text-ink">{selected.driver}</strong></p>
               <p><span className="text-body-muted">Held Deposit:</span> <strong className="text-ink">{selected.deposit}</strong></p>
             </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="p-3 rounded-xl bg-bone border border-hairline">
+                <span className="block text-[11px] font-semibold uppercase text-body-muted mb-1.5">Handover Baseline</span>
+                <img src="/images/vehicles/focus.jpg" alt="Handover baseline" className="w-full h-24 object-cover rounded-lg mb-1.5" />
+                <p className="text-[11px] text-body-muted">24,100 mi &bull; 100% fuel &bull; Clean</p>
+              </div>
+              <div className="p-3 rounded-xl bg-bone border border-hairline">
+                <span className="block text-[11px] font-semibold uppercase text-body-muted mb-1.5">Return Evidence</span>
+                <img src="/images/vehicles/focus.jpg" alt="Return evidence" className="w-full h-24 object-cover rounded-lg mb-1.5" />
+                <p className="text-[11px] text-body-muted">25,040 mi &bull; 100% fuel &bull; Compare marks</p>
+              </div>
+            </div>
             <Input
               label="Deposit deduction (£)"
               type="number"

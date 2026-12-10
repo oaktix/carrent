@@ -24,8 +24,6 @@ export default function AdminDashboard() {
 
   useGsapReveal(contentRef, ":scope > *", []);
 
-  const handleAuditLogs = () => notify("Opening audit logs", "info");
-  const handleExportReports = () => notify("Exporting platform reports", "success");
 
   return (
     <div ref={contentRef} className="space-y-6 max-w-7xl mx-auto">
@@ -37,9 +35,9 @@ export default function AdminDashboard() {
           </p>
         </div>
         <div className="flex items-center gap-2.5">
-          <Button onClick={handleAuditLogs} variant="ghost" size="sm">Audit Logs</Button>
+          <Button variant="ghost" size="sm">Audit Logs</Button>
           <MagneticWrap>
-            <Button onClick={handleExportReports} size="sm">Export Reports</Button>
+            <Button size="sm">Export Reports</Button>
           </MagneticWrap>
         </div>
       </div>
@@ -107,17 +105,17 @@ export default function AdminDashboard() {
           <SpotlightCard className="p-6 space-y-2.5">
             <h2 className="text-body font-semibold text-ink mb-2">Admin Controls</h2>
             <Link href="/admin/applications" className="block">
-              <Button onClick={() => notify("Opening applications", "info")} className="w-full justify-between">
+              <Button className="w-full justify-between">
                 Review applications <ChevronRight className="w-4 h-4" />
               </Button>
             </Link>
             <Link href="/admin/users" className="block">
-              <Button variant="ghost" onClick={() => notify("Opening users", "info")} className="w-full justify-between">
+              <Button variant="ghost" className="w-full justify-between">
                 Manage users & roles <ChevronRight className="w-4 h-4" />
               </Button>
             </Link>
             <Link href="/admin/fee-settings" className="block">
-              <Button variant="ghost" onClick={() => notify("Opening fee settings", "info")} className="w-full justify-between">
+              <Button variant="ghost" className="w-full justify-between">
                 Configure platform fees <ChevronRight className="w-4 h-4" />
               </Button>
             </Link>

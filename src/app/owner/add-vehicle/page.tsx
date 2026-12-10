@@ -70,11 +70,24 @@ export default function OwnerAddVehicle() {
         <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
           <h3 className="text-body font-semibold text-ink mb-4">Photos & documents</h3>
           <p className="text-caption text-body-muted mb-4">Upload at least 3 vehicle photos.</p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="aspect-square border-2 border-dashed border-hairline rounded-xl bg-bone flex items-center justify-center hover:border-amber transition-colors cursor-pointer" onClick={() => notify(`Uploading photo ${i}`, "info")}>
-                <Car className="w-6 h-6 text-body-muted" />
-              </div>
+              <label
+                key={i}
+                className="aspect-square border-2 border-dashed border-hairline rounded-xl bg-bone flex flex-col items-center justify-center p-2 text-center hover:border-amber transition-colors cursor-pointer"
+              >
+                <Car className="w-6 h-6 text-body-muted mb-1" />
+                <span className="text-[11px] text-body-muted">Photo {i}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const name = e.target.files?.[0]?.name;
+                    if (name) notify(`Selected ${name}`);
+                  }}
+                />
+              </label>
             ))}
           </div>
         </div>

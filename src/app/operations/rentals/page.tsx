@@ -7,8 +7,8 @@ import { Car } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 
 const INITIAL_RENTALS = [
-  { id: "op-r1", vehicle: "2022 Toyota Prius Hybrid", driver: "Jane Smith", rate: "£280/wk", paymentStatus: "Paid", status: "Active" },
-  { id: "op-r2", vehicle: "2023 Tesla Model 3", driver: "Marcus Reid", rate: "£350/wk", paymentStatus: "Overdue (£350)", status: "Overdue" },
+  { id: "op-r1", vehicle: "2022 Toyota Prius Hybrid", driver: "Jane Smith", rate: "£280/wk", paymentStatus: "Paid", dunningStage: "Current", status: "Active" },
+  { id: "op-r2", vehicle: "2023 Tesla Model 3", driver: "Marcus Reid", rate: "£350/wk", paymentStatus: "Overdue (£350)", dunningStage: "Auto-Retry Scheduled (Day 2)", status: "Overdue" },
 ];
 
 export default function OperationsRentals() {
@@ -21,9 +21,9 @@ export default function OperationsRentals() {
 
   const markPaid = (id: string) => {
     setRentals((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, paymentStatus: "Paid", status: "Active" } : r))
+      prev.map((r) => (r.id === id ? { ...r, paymentStatus: "Paid", dunningStage: "Current", status: "Active" } : r))
     );
-    notify("Payment recorded and rental status updated");
+    notify("Stripe retry succeeded — rental status restored to Active");
     setSelected(null);
   };
 
@@ -68,11 +68,23 @@ export default function OperationsRentals() {
               <p><span className="text-body-muted">Driver:</span> <strong className="text-ink">{selected.driver}</strong></p>
               <p><span className="text-body-muted">Weekly Rate:</span> <strong className="text-ink">{selected.rate}</strong></p>
               <p><span className="text-body-muted">Payment Status:</span> <strong className="text-ink">{selected.paymentStatus}</strong></p>
+              <p><span className="text-body-muted">Dunning Stage:</span> <strong className="text-ink">{selected.dunningStage}</strong></p>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button variant="ghost" onClick={() => setSelected(null)}>Close</Button>
               {selected.status === "Overdue" && (
-                <Button onClick={() => markPaid(selected.id)}>Record Payment</Button>
+                <>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      notify(`In-app payment reminder sent to ${selected.driver}`);
+                      setSelected(null);
+                    }}
+                  >
+                    Send In-App Reminder
+                  </Button>
+                  <Button onClick={() => markPaid(selected.id)}>Retry Stripe Charge</Button>
+                </>
               )}
             </div>
           </div>

@@ -16,7 +16,7 @@ export default function VehicleDetails() {
   const params = useParams();
   const id = typeof params?.id === "string" ? params.id : "v1";
   const vehicle = getVehicleById(id);
-  const { addApplication } = useAppStore();
+  const { addApplication, driverPass } = useAppStore();
 
   const mainRef = useRef<HTMLDivElement>(null);
   const [selectedImage, setSelectedImage] = useState(0);
@@ -26,9 +26,12 @@ export default function VehicleDetails() {
   const [startDate, setStartDate] = useState("2026-12-14");
   const [rentalTerm, setRentalTerm] = useState("4 weeks");
   const [calcWeeks, setCalcWeeks] = useState(4);
+  const [estGross, setEstGross] = useState(950);
 
   const depositNum = Number(vehicle.deposit.replace(/[^0-9]/g, "")) || 500;
   const totalRental = vehicle.weeklyPriceNum * calcWeeks;
+  const estTakeHome = estGross - vehicle.weeklyPriceNum - vehicle.estimatedFuelWeekly;
+  const zoneMatch = vehicle.licensingAuthority === driverPass.badgeAuthority;
 
   useGsapReveal(mainRef, ".reveal-block", [id]);
 
@@ -84,6 +87,44 @@ export default function VehicleDetails() {
                   <span className="absolute bottom-4 left-4 px-3 py-1 rounded-pill bg-amber text-white font-semibold text-xs capitalize">
                     {vehicle.status}
                   </span>
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="flex gap-2.5 overflow-x-auto pb-1">
@@ -100,6 +141,44 @@ export default function VehicleDetails() {
                       <img src={img} alt="" className="w-full h-full object-cover" />
                     </button>
                   ))}
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -111,8 +190,84 @@ export default function VehicleDetails() {
                     <div key={key} className="p-3 rounded-xl bg-bone border border-hairline">
                       <span className="block text-xs text-body-muted">{key}</span>
                       <span className="text-caption font-semibold text-ink">{val}</span>
+                      <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
                     </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
                   ))}
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -126,6 +281,82 @@ export default function VehicleDetails() {
                     <p className="text-xs text-body-muted mt-2">
                       Vehicle availability and eligibility are subject to final verification and operator confirmation.
                     </p>
+                    <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -143,25 +374,215 @@ export default function VehicleDetails() {
                       <Star className="w-4 h-4 fill-amber text-amber" />
                       <span className="text-caption font-semibold text-ink">{vehicle.rating}</span>
                       <span className="text-caption text-body-muted">({vehicle.reviews})</span>
+                      <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
                     </div>
                   </div>
+                </div>
+                    <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
                   <h1 className="text-display-lg text-ink">
                     {vehicle.year} {vehicle.title}
                   </h1>
                   <p className="text-caption text-body-muted inline-flex items-center gap-1.5">
                     <MapPin className="w-4 h-4" /> {vehicle.location}, Scotland
                   </p>
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="space-y-3">
                   <div className="flex items-center justify-between p-4 rounded-xl bg-bone border border-hairline">
                     <span className="text-caption font-medium text-body-muted">Weekly rental rate</span>
                     <span className="text-display-md font-bold text-ink">{vehicle.price}</span>
+                    <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
                   </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
                   <div className="flex items-center justify-between p-4 rounded-xl bg-bone border border-hairline">
                     <span className="text-caption font-medium text-body-muted">Refundable security deposit</span>
                     <span className="text-lead font-semibold text-ink">{vehicle.deposit}</span>
+                    <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
                   </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
                   <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
                     <div className="flex items-center justify-between">
                       <label htmlFor="weeks-range" className="text-caption font-medium text-body-muted">
@@ -170,7 +591,45 @@ export default function VehicleDetails() {
                       <span className="text-caption font-bold text-ink">
                         {calcWeeks} {calcWeeks === 1 ? "week" : "weeks"}
                       </span>
+                      <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
                     </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
                     <input
                       id="weeks-range"
                       type="range"
@@ -185,6 +644,120 @@ export default function VehicleDetails() {
                       <span className="font-bold text-ink">
                         £{(totalRental + depositNum).toLocaleString("en-GB")}
                       </span>
+                      <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
+                    <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
                     </div>
                   </div>
                 </div>
@@ -200,13 +773,89 @@ export default function VehicleDetails() {
                         {f}
                       </span>
                     ))}
+                    <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
+                </div>
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
                   </div>
                 </div>
 
                 <div className="space-y-3 pt-2">
                   <MagneticWrap className="w-full">
                     <Button size="lg" className="w-full" onClick={() => setApplyOpen(true)}>
-                      Apply to Rent
+                      {driverPass.verified ? "1-Click Apply (Verified Driver Pass)" : "Apply to Rent"}
                     </Button>
                   </MagneticWrap>
                   <Link href="/contact" className="block">
@@ -214,6 +863,44 @@ export default function VehicleDetails() {
                       Ask a Question
                     </Button>
                   </Link>
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-2 text-caption">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-body-muted">Council Plate &amp; LEZ</span>
+                      <span className="font-semibold text-ink">
+                        {vehicle.licensingAuthority} Plate &bull; {vehicle.lezCompliant ? "LEZ Compliant" : "Standard"}
+                      </span>
+                    </div>
+                    <p className={cn("text-xs font-medium", zoneMatch ? "text-egyptian" : "text-crimson")}>
+                      {zoneMatch
+                        ? `Matches your ${driverPass.badgeAuthority} Driver Pass badge.`
+                        : `Requires a ${vehicle.licensingAuthority} PHV badge (your pass is ${driverPass.badgeAuthority}).`}
+                    </p>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-bone border border-hairline space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="gross-range" className="text-caption font-medium text-body-muted">
+                        Est. weekly rideshare gross
+                      </label>
+                      <span className="text-caption font-bold text-ink tabular-nums">£{estGross}</span>
+                    </div>
+                    <input
+                      id="gross-range"
+                      type="range"
+                      min={500}
+                      max={1600}
+                      step={50}
+                      value={estGross}
+                      onChange={(e) => setEstGross(Number(e.target.value))}
+                      className="w-full accent-amber cursor-pointer"
+                    />
+                    <div className="flex items-center justify-between pt-2 border-t border-hairline text-caption">
+                      <span className="text-body-muted">
+                        Est. net take-home (after rent &amp; ~£{vehicle.estimatedFuelWeekly} {vehicle.fuel === "Electric" ? "charging" : "fuel"})
+                      </span>
+                      <span className="font-bold text-egyptian tabular-nums">£{estTakeHome}/wk</span>
+                    </div>
+                  </div>
                 </div>
               </SpotlightCard>
             </div>

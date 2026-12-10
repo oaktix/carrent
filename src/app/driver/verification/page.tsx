@@ -4,17 +4,19 @@ import { useRef, useState } from "react";
 import { useGsapReveal } from "@/lib/animations";
 import { useAppStore } from "@/lib/store";
 import { ProgressRing } from "@/components/dashboard-widgets";
-import { SpotlightCard } from "@/components/react-bits";
-import { Button } from "@/components/ui";
+import { SpotlightCard, ShimmerBadge } from "@/components/react-bits";
+import { Button, Input } from "@/components/ui";
 import { ShieldCheck, FileText, Clock, AlertCircle, Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function DriverVerification() {
   const contentRef = useRef<HTMLDivElement>(null);
-  const { docs, submitDoc } = useAppStore();
+  const { docs, submitDoc, driverPass, updateDriverPass } = useAppStore();
   const [selectedDoc, setSelectedDoc] = useState("Proof of address");
   const [fileName, setFileName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [authority, setAuthority] = useState(driverPass.badgeAuthority);
+  const [dvlaCode, setDvlaCode] = useState(driverPass.dvlaCheckCode);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
@@ -31,22 +33,68 @@ export default function DriverVerification() {
     }, 450);
   };
 
+  const handleSavePass = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateDriverPass(authority, dvlaCode.trim().toUpperCase());
+  };
+
   return (
     <div ref={contentRef} className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-display-lg font-semibold tracking-tight text-ink">Driver Verification</h1>
-        <p className="text-caption text-body-muted">
-          Submit your licence, private-hire badge, and proof of address to unlock vehicle rentals.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2.5 mb-1">
+            <h1 className="text-display-lg font-semibold tracking-tight text-ink">Driver Verification</h1>
+            {driverPass.verified && <ShimmerBadge text="Verified Driver Pass" />}
+          </div>
+          <p className="text-caption text-body-muted">
+            Verify once to unlock 1-click applications across matching council-plated vehicles.
+          </p>
+        </div>
       </div>
 
-      <SpotlightCard className="p-6">
-        <ProgressRing
-          percent={percent}
-          label={`${completedCount} of ${docs.length} documents submitted`}
-          sublabel="Mandatory checks must be approved before vehicle handover."
-        />
-      </SpotlightCard>
+      <div className="grid lg:grid-cols-12 gap-6">
+        <SpotlightCard className="lg:col-span-6 p-6">
+          <ProgressRing
+            percent={percent}
+            label={`${completedCount} of ${docs.length} documents submitted`}
+            sublabel="Mandatory checks must be approved before vehicle handover."
+          />
+        </SpotlightCard>
+
+        <SpotlightCard className="lg:col-span-6 p-6">
+          <h2 className="text-body font-semibold text-ink mb-3">Council Badge &amp; DVLA Check Code</h2>
+          <form onSubmit={handleSavePass} className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs font-semibold text-ink">Council Authority</label>
+                <select
+                  value={authority}
+                  onChange={(e) => setAuthority(e.target.value)}
+                  className="h-11 rounded-lg border border-hairline-strong bg-bone text-ink px-3 text-caption focus:outline-none focus:ring-2 focus:ring-amber"
+                >
+                  <option>Glasgow</option>
+                  <option>Edinburgh</option>
+                  <option>Aberdeen</option>
+                  <option>Dundee</option>
+                  <option>Inverness</option>
+                </select>
+              </div>
+              <Input
+                label="DVLA Share Code"
+                placeholder="e.g. AB12 CD34"
+                value={dvlaCode}
+                onChange={(e) => setDvlaCode(e.target.value)}
+                className="h-11"
+                required
+              />
+            </div>
+            <p className="text-[11px] text-body-muted">
+              Entered manually for human operator review (no external DVLA API required).
+            </p>
+            <Button type="submit" size="sm" variant="ghost">Save Driver Pass Details</Button>
+          </form>
+        </SpotlightCard>
+      </div>
 
       <div className="grid lg:grid-cols-12 gap-6">
         <SpotlightCard className="lg:col-span-7 p-6">
@@ -138,7 +186,7 @@ export default function DriverVerification() {
               <p className="text-caption font-semibold text-ink">
                 {fileName || "Tap to select PDF or photo"}
               </p>
-              <p className="text-xs text-body-muted mt-1">Stored securely via signed URLs</p>
+              <p className="text-xs text-body-muted mt-1">Stored securely in Cloudinary via signed URLs</p>
               <input
                 type="file"
                 accept=".pdf,image/*"

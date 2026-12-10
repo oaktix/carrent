@@ -143,10 +143,31 @@ export default function OperationsInspections() {
             </div>
           </div>
 
-          <div className="border-2 border-dashed border-hairline-strong bg-bone rounded-xl p-6 text-center">
-            <Camera className="w-7 h-7 mx-auto mb-2 text-body-muted" />
-            <p className="text-caption font-semibold text-ink">Attach inspection photos (Cloudinary)</p>
-            <p className="text-xs text-body-muted mt-1">Front, rear, sides, odometer &amp; any existing marks</p>
+          <div className="space-y-3">
+            <span className="block text-caption font-semibold text-ink">
+              Guided 6-Angle Inspection Photos (Cloudinary)
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {["Front", "Rear", "Left Side", "Right Side", "Odometer", "Interior"].map((angle) => (
+                <label
+                  key={angle}
+                  className="border-2 border-dashed border-hairline-strong bg-bone rounded-xl p-4 text-center hover:border-amber transition-colors cursor-pointer"
+                >
+                  <Camera className="w-5 h-5 mx-auto mb-1.5 text-body-muted" />
+                  <p className="text-xs font-semibold text-ink">{angle}</p>
+                  <p className="text-[11px] text-body-muted">Tap to capture</p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]?.name;
+                      if (f) notify(`${angle} photo attached (${f})`);
+                    }}
+                  />
+                </label>
+              ))}
+            </div>
           </div>
 
           <Textarea

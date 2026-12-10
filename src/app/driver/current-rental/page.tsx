@@ -5,28 +5,23 @@ import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { Car, CreditCard, MapPin, ChevronRight, Calendar } from "lucide-react";
-import { useAppStore } from "@/lib/store";
 
 export default function DriverCurrentRental() {
   const router = useRouter();
-  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
   const handleMakePayment = () => {
     router.push("/driver/payments");
-    notify("Opening payment portal", "info");
   };
 
   const handleViewAgreement = () => {
     router.push("/driver/agreements");
-    notify("Opening rental agreement", "info");
   };
 
   const handleRequestSupport = () => {
     router.push("/driver/support");
-    notify("Opening support ticket", "info");
   };
 
   return (

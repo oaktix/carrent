@@ -2,12 +2,13 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import { Search, MapPin, Filter, ChevronRight, Star, SlidersHorizontal } from "lucide-react";
+import { Search, MapPin, Filter, ChevronRight, Star, SlidersHorizontal, ShieldCheck } from "lucide-react";
 import { PublicShell } from "@/components/navigation";
 import { Button, SkeletonCard, EmptyState } from "@/components/ui";
 import { SpotlightCard } from "@/components/react-bits";
 import { useGsapReveal } from "@/lib/animations";
 import { VEHICLES, type Vehicle } from "@/lib/vehicles";
+import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const LOCATIONS = ["Glasgow", "Edinburgh", "Aberdeen", "Dundee", "Inverness"];
@@ -18,7 +19,9 @@ const SEATING = ["5", "7"];
 
 export default function Browse() {
   const listRef = useRef<HTMLUListElement>(null);
+  const { driverPass } = useAppStore();
   const [query, setQuery] = useState("");
+  const [matchMyBadge, setMatchMyBadge] = useState(false);
   const [sortBy, setSortBy] = useState<"relevance" | "price-asc" | "price-desc">("relevance");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [filters, setFilters] = useState({
@@ -62,6 +65,7 @@ export default function Browse() {
     if (filters.fuel && v.fuel !== filters.fuel) return false;
     if (filters.transmission && v.transmission !== filters.transmission) return false;
     if (filters.seats && String(v.seats) !== filters.seats) return false;
+    if (matchMyBadge && v.licensingAuthority !== driverPass.badgeAuthority) return false;
     return true;
   }).sort((a, b) => {
     if (sortBy === "price-asc") return a.weeklyPriceNum - b.weeklyPriceNum;
@@ -178,9 +182,24 @@ export default function Browse() {
             {/* Results */}
             <div className="lg:col-span-3">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-                <h2 className="text-lead font-semibold text-ink">
-                  {filtered.length} {filtered.length === 1 ? "vehicle" : "vehicles"} available
-                </h2>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="text-lead font-semibold text-ink">
+                    {filtered.length} {filtered.length === 1 ? "vehicle" : "vehicles"} available
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() => setMatchMyBadge((m) => !m)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-3 py-1 rounded-pill text-xs font-semibold border transition-colors cursor-pointer",
+                      matchMyBadge
+                        ? "bg-amber border-amber text-white"
+                        : "bg-surface-pearl border-hairline text-ink hover:border-amber"
+                    )}
+                  >
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    Match {driverPass.badgeAuthority} Badge
+                  </button>
+                </div>
                 <div className="flex items-center gap-2 text-caption">
                   <label htmlFor="sort-select" className="text-body-muted">
                     Sort by:
@@ -216,7 +235,7 @@ export default function Browse() {
                 <ul ref={listRef} className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {filtered.map((vehicle) => (
                     <li key={vehicle.id}>
-                      <VehicleCard vehicle={vehicle} />
+                      <VehicleCard vehicle={vehicle} driverAuthority={driverPass.badgeAuthority} />
                     </li>
                   ))}
                 </ul>
@@ -271,7 +290,8 @@ function FilterSection({
   );
 }
 
-function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+function VehicleCard({ vehicle, driverAuthority }: { vehicle: Vehicle; driverAuthority: string }) {
+  const isZoneMatch = vehicle.licensingAuthority === driverAuthority;
   return (
     <Link href={`/vehicle/${vehicle.id}`} className="group block h-full">
       <SpotlightCard className="hover:border-amber h-full flex flex-col">
@@ -286,9 +306,14 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             <Star className="w-3.5 h-3.5 fill-amber text-amber" />
             <span className="text-xs font-semibold text-ink">{vehicle.rating}</span>
           </div>
-          <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-pill bg-amber text-white font-semibold text-xs capitalize">
-            {vehicle.status}
+          <span className="absolute bottom-3 left-3 px-2.5 py-1 rounded-pill bg-amber text-white font-semibold text-xs">
+            {vehicle.licensingAuthority} Plate
           </span>
+          {vehicle.lezCompliant && (
+            <span className="absolute top-3 left-3 px-2.5 py-1 rounded-pill bg-stone-blue/90 text-white font-semibold text-[11px]">
+              LEZ Ready
+            </span>
+          )}
         </div>
         <div className="p-4 flex-1 flex flex-col justify-between">
           <div>
@@ -300,6 +325,7 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             </div>
             <p className="text-caption text-body-muted mb-3">
               {vehicle.location} &bull; {vehicle.term}
+              {isZoneMatch && <span className="ml-2 text-egyptian font-semibold">&bull; Matches your badge</span>}
             </p>
             <div className="flex items-center gap-1.5 text-caption text-body-muted mb-3">
               <MapPin className="w-3.5 h-3.5 shrink-0" />

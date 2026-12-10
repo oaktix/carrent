@@ -11,7 +11,7 @@ const INITIAL_ITEMS = [
 ];
 
 export default function AdminCompliance() {
-  const { notify } = useAppStore();
+  const { notify, autoPauseOnExpiry, setAutoPauseOnExpiry } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState(INITIAL_ITEMS);
   const [selected, setSelected] = useState<(typeof INITIAL_ITEMS)[number] | null>(null);
@@ -26,9 +26,23 @@ export default function AdminCompliance() {
 
   return (
     <div ref={contentRef} className="space-y-8">
-      <div>
-        <h2 className="text-display-lg font-semibold tracking-tight text-ink">Compliance</h2>
-        <p className="text-caption text-body-muted">Monitor expiry alerts and enforce listing/rental compliance blocks.</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="text-display-lg font-semibold tracking-tight text-ink">Compliance</h2>
+          <p className="text-caption text-body-muted">Monitor expiry alerts and enforce listing/rental compliance blocks.</p>
+        </div>
+        <label className="inline-flex items-center gap-2.5 px-4 py-2 rounded-pill border border-hairline bg-surface-pearl cursor-pointer text-caption font-semibold text-ink">
+          <input
+            type="checkbox"
+            checked={autoPauseOnExpiry}
+            onChange={(e) => {
+              setAutoPauseOnExpiry(e.target.checked);
+              notify(`Auto-pause on expiry ${e.target.checked ? "enabled" : "disabled"}`);
+            }}
+            className="accent-amber"
+          />
+          Auto-pause expired listings
+        </label>
       </div>
 
       <div className="space-y-4">

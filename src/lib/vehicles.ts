@@ -20,6 +20,9 @@ export interface Vehicle {
   color: string;
   status: "available" | "upcoming";
   managementMode: "Managed Fleet" | "Self-Managed";
+  licensingAuthority: "Glasgow" | "Edinburgh" | "Aberdeen" | "Dundee" | "Inverness";
+  lezCompliant: boolean;
+  estimatedFuelWeekly: number;
   features: string[];
   specs: Record<string, string>;
   eligibility: string;
@@ -53,6 +56,9 @@ export const VEHICLES: Vehicle[] = [
     color: "Pearl Silver",
     status: "available",
     managementMode: "Managed Fleet",
+    licensingAuthority: "Glasgow",
+    lezCompliant: true,
+    estimatedFuelWeekly: 55,
     features: ["Hybrid powertrain", "Low mileage", "Uber & Bolt approved", "Reversing camera", "Comprehensive insurance"],
     specs: {
       Make: "Toyota",
@@ -92,6 +98,9 @@ export const VEHICLES: Vehicle[] = [
     color: "Magnetic Grey",
     status: "available",
     managementMode: "Self-Managed",
+    licensingAuthority: "Edinburgh",
+    lezCompliant: true,
+    estimatedFuelWeekly: 85,
     features: ["Economy", "City driving", "Apple CarPlay", "Parking sensors"],
     specs: {
       Make: "Ford",
@@ -131,6 +140,9 @@ export const VEHICLES: Vehicle[] = [
     color: "Pearl White",
     status: "available",
     managementMode: "Managed Fleet",
+    licensingAuthority: "Aberdeen",
+    lezCompliant: true,
+    estimatedFuelWeekly: 25,
     features: ["Zero emission", "ULEZ & LEZ compliant", "Supercharger access", "Autopilot"],
     specs: {
       Make: "Tesla",
@@ -169,6 +181,9 @@ export const VEHICLES: Vehicle[] = [
     color: "Reflex Silver",
     status: "available",
     managementMode: "Managed Fleet",
+    licensingAuthority: "Dundee",
+    lezCompliant: true,
+    estimatedFuelWeekly: 95,
     features: ["7 seats", "Large luggage space", "Airport transfers", "Euro 6 Diesel"],
     specs: {
       Make: "Volkswagen",
@@ -207,6 +222,9 @@ export const VEHICLES: Vehicle[] = [
     color: "Vivid Blue",
     status: "available",
     managementMode: "Self-Managed",
+    licensingAuthority: "Inverness",
+    lezCompliant: true,
+    estimatedFuelWeekly: 22,
     features: ["Electric", "LEZ exempt", "Heated seats", "Rapid charge"],
     specs: {
       Make: "Nissan",
@@ -245,6 +263,9 @@ export const VEHICLES: Vehicle[] = [
     color: "Obsidian Black",
     status: "available",
     managementMode: "Managed Fleet",
+    licensingAuthority: "Glasgow",
+    lezCompliant: true,
+    estimatedFuelWeekly: 65,
     features: ["Executive", "Plug-in Hybrid", "Leather interior", "Chauffeur ready"],
     specs: {
       Make: "BMW",
