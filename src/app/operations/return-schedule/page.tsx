@@ -3,7 +3,22 @@
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
 import { Button } from "@/components/ui";
-import { Clock, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
+const RETURNS = [
+  { id: "rt1", vehicle: "2023 Tesla Model 3", driver: "Sarah Lee", time: "Today • 3:00 PM", location: "Aberdeen Hub", status: "scheduled" },
+  { id: "rt2", vehicle: "2022 Toyota Prius Hybrid", driver: "Jane Smith", time: "Mar 20 • 9:00 AM", location: "Glasgow Depot", status: "pending" },
+  { id: "rt3", vehicle: "2021 Ford Focus", driver: "Mike Ross", time: "Mar 19 • 2:00 PM", location: "Edinburgh", status: "completed" },
+];
+
+const STATUS_BADGE: Record<string, string> = {
+  scheduled: "bg-amber/15 text-ink",
+  pending: "bg-surface-pearl border border-hairline text-ink",
+  completed: "bg-emerald-500/15 text-emerald-800",
+  overdue: "bg-crimson/10 text-crimson",
+};
 
 export default function OperationsReturnSchedule() {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -11,13 +26,67 @@ export default function OperationsReturnSchedule() {
   useGsapReveal(contentRef, ":scope > *", []);
 
   return (
-          <div ref={contentRef} className="space-y-8 max-w-3xl">
+    <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
+      <div className="flex items-center justify-between">
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Return schedule</h2>
-        <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
-          <p className="text-body text-body-muted">Track vehicle returns and inspections.</p>
-          <Button className="mt-4">View returns</Button>
+        <Button>View returns <ChevronRight className="w-4 h-4 ml-2" /></Button>
+      </div>
+
+      <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-body font-semibold text-ink">Upcoming vehicle returns</h3>
+          <span className="text-caption text-body-muted">{RETURNS.length} scheduled</span>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-caption">
+            <thead>
+              <tr className="border-b border-hairline">
+                <th className="pb-3 font-semibold text-ink">Vehicle</th>
+                <th className="pb-3 font-semibold text-ink">Driver</th>
+                <th className="pb-3 font-semibold text-ink">Time</th>
+                <th className="pb-3 font-semibold text-ink">Location</th>
+                <th className="pb-3 font-semibold text-ink">Status</th>
+                <th className="pb-3 font-semibold text-ink">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-bone/30">
+              {RETURNS.map((r) => (
+                <tr key={r.id} className="hover:bg-bone/30 transition-colors">
+                  <td className="py-4 text-body text-ink">{r.vehicle}</td>
+                  <td className="py-4 text-body text-ink">{r.driver}</td>
+                  <td className="py-4 text-body text-ink">{r.time}</td>
+                  <td className="py-4 text-body text-ink">{r.location}</td>
+                  <td className="py-4">
+                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold ${STATUS_BADGE[r.status]}`}>
+                      {r.status}
+                    </span>
+                  </td>
+                  <td className="py-4">
+                    <LinkButton href="/operations/inspections" size="sm">
+                      Start Inspection
+                    </LinkButton>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
+    </div>
   );
 }
 
+function LinkButton({ href, size = "sm", children }: { href: string; size?: "sm" | "md"; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      className={cn(
+        "inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-pill border border-hairline bg-bone text-caption font-semibold text-ink hover:border-amber hover:text-amber transition-colors",
+        size === "sm" && "text-xs",
+        size === "md" && "text-button-utility"
+      )}
+    >
+      {children} <ChevronRight className="w-3 h-3" />
+    </a>
+  );
+}

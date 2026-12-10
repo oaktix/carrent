@@ -3,7 +3,6 @@
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
 import { Button } from "@/components/ui";
-import { User, Shield, ChevronRight } from "lucide-react";
 
 export default function OperationsDriverVerification() {
   const contentRef = useRef<HTMLDivElement>(null);

@@ -17,7 +17,6 @@ import {
   Shield,
   HelpCircle,
   Phone,
-  Bell,
   FileCheck,
   Users,
   Settings,
@@ -119,63 +118,72 @@ export function TopNav({ role = "public" }: { role?: NavRole }) {
       </div>
 
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 bg-bone flex flex-col">
-          <div className="flex items-center justify-between h-16 px-4 border-b border-hairline">
-            <Link
-              href="/"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 font-bold text-ink text-lg"
-            >
-              <div className="w-8 h-8 rounded-lg bg-amber flex items-center justify-center text-white font-bold text-sm">
-                C
-              </div>
-              Carrent
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-ink hover:bg-canvas-parchment"
-              aria-label="Close menu"
-            >
-              <X className="w-6 h-6" />
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto px-4 py-6 space-y-1.5">
-            {links.map((link) => {
-              const Icon = link.icon;
-              const active = pathname === link.href;
-              return (
+        <div className="lg:hidden fixed inset-0 z-50 flex flex-col">
+          {/* Backdrop */}
+          <div
+            className="fixed inset-0 bg-ink/40 backdrop-blur-sm"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          {/* Menu panel */}
+          <div className="relative z-10 flex-1 flex flex-col bg-bone overflow-y-auto">
+            <div className="flex items-center justify-between h-16 px-4 border-b border-hairline">
+              <Link
+                href="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center gap-2.5 font-bold text-ink text-lg"
+              >
+                <div className="w-8 h-8 rounded-lg bg-amber flex items-center justify-center text-white font-bold text-sm">
+                  C
+                </div>
+                Carrent
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-ink hover:bg-canvas-parchment"
+                aria-label="Close menu"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto px-4 py-6 space-y-1.5">
+              {links.map((link) => {
+                const Icon = link.icon;
+                const active = pathname === link.href;
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 min-h-[44px] px-4 py-3 rounded-xl transition-colors text-body",
+                      active
+                        ? "bg-amber text-white font-semibold"
+                        : "text-body-muted hover:text-ink hover:bg-surface-pearl"
+                    )}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" />
+                    <span>{link.label}</span>
+                  </Link>
+                );
+              })}
+              <div className="pt-4 mt-4 border-t border-hairline space-y-2.5">
                 <Link
-                  key={link.href}
-                  href={link.href}
+                  href="/sign-in"
                   onClick={() => setMobileMenuOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 min-h-[44px] px-4 py-3 rounded-xl transition-colors text-body",
-                    active
-                      ? "bg-amber text-white font-semibold"
-                      : "text-body-muted hover:text-ink hover:bg-surface-pearl"
-                  )}
+                  className="flex items-center justify-center min-h-[44px] px-4 py-3 rounded-pill border border-hairline-strong bg-surface-pearl text-ink font-semibold"
                 >
-                  <Icon className="w-5 h-5 shrink-0" />
-                  <span>{link.label}</span>
+                  Sign In
                 </Link>
-              );
-            })}
-            <div className="pt-4 mt-4 border-t border-hairline space-y-2.5">
-              <Link
-                href="/sign-in"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center min-h-[44px] px-4 py-3 rounded-pill border border-hairline-strong bg-surface-pearl text-ink font-semibold"
-              >
-                Sign In
-              </Link>
-              <Link
-                href="/register"
-                onClick={() => setMobileMenuOpen(false)}
-                className="flex items-center justify-center min-h-[44px] px-4 py-3 rounded-pill bg-amber text-white font-semibold"
-              >
-                Get Started
-              </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex items-center justify-center min-h-[44px] px-4 py-3 rounded-pill bg-amber text-white font-semibold"
+                >
+                  Get Started
+                </Link>
+              </div>
             </div>
           </div>
         </div>
