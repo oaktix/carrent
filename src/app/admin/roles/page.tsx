@@ -2,7 +2,6 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 
@@ -16,14 +15,12 @@ const ROLES = [
 ];
 
 export default function AdminRoles() {
-  const router = useRouter();
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
   const handleManage = (role: string) => {
-    router.push(`/admin/roles/${role.toLowerCase().replace(/\s+/g, "-")}`);
     notify(`Managing ${role} permissions`, "info");
   };
 

@@ -2,7 +2,6 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import { useAppStore } from "@/lib/store";
@@ -29,7 +28,6 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminUsers() {
-  const router = useRouter();
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +38,6 @@ export default function AdminUsers() {
   };
 
   const handleManage = (id: string) => {
-    router.push(`/admin/users/${id}`);
     notify(`Opening user ${id}`, "info");
   };
 

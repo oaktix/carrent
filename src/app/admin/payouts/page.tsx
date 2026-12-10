@@ -2,7 +2,6 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import { useAppStore } from "@/lib/store";
@@ -21,7 +20,6 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminPayouts() {
-  const router = useRouter();
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -32,7 +30,6 @@ export default function AdminPayouts() {
   };
 
   const handleView = (id: string) => {
-    router.push(`/admin/payouts/${id}`);
     notify(`Viewing payout ${id}`, "info");
   };
 

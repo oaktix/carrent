@@ -2,7 +2,6 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import { useAppStore } from "@/lib/store";
@@ -24,7 +23,6 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function OperationsMaintenance() {
-  const router = useRouter();
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -35,7 +33,6 @@ export default function OperationsMaintenance() {
   };
 
   const handleView = (id: string) => {
-    router.push(`/operations/maintenance/${id}`);
     notify(`Viewing job ${id}`, "info");
   };
 

@@ -2,7 +2,6 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { useAppStore } from "@/lib/store";
 
@@ -19,14 +18,12 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function OperationsDriverVerification() {
-  const router = useRouter();
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
   const handleReview = (driver: string) => {
-    router.push(`/operations/driver-verification/${driver.toLowerCase().replace(/\s+/g, "-")}`);
     notify(`Reviewing documents for ${driver}`, "info");
   };
 

@@ -2,7 +2,6 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
 import { useAppStore } from "@/lib/store";
@@ -23,19 +22,16 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminVehicles() {
-  const router = useRouter();
   const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
 
   const handleRegister = () => {
-    router.push("/admin/vehicles/new");
     notify("Opening vehicle registration", "info");
   };
 
   const handleReview = (id: string) => {
-    router.push(`/admin/vehicles/${id}`);
     notify(`Reviewing vehicle ${id}`, "info");
   };
 
