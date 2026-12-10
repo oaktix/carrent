@@ -2,8 +2,10 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
+import { useAppStore } from "@/lib/store";
 
 const APPLICATIONS = [
   { id: "a1", driver: "Jane Smith", vehicle: "2022 Toyota Prius Hybrid", status: "pending", rate: "£280/wk", term: "4 weeks", date: "Mar 10, 2024" },
@@ -21,15 +23,34 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminApplications() {
+  const router = useRouter();
+  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
+
+  const handleReviewAll = () => {
+    notify("Opening application review queue", "info");
+  };
+
+  const handleReview = (id: string) => {
+    router.push(`/admin/applications/${id}`);
+    notify(`Reviewing application ${id}`, "info");
+  };
+
+  const handleApprove = (id: string) => {
+    notify(`Application ${id} approved`, "success");
+  };
+
+  const handleReject = (id: string) => {
+    notify(`Application ${id} rejected`, "error");
+  };
 
   return (
     <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Applications</h2>
-        <Button>Review all <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <Button onClick={handleReviewAll}>Review all <ChevronRight className="w-4 h-4 ml-2" /></Button>
       </div>
 
       <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
@@ -64,7 +85,22 @@ export default function AdminApplications() {
                   <td className="py-4 text-body text-ink">{a.term}</td>
                   <td className="py-4 text-body text-ink">{a.date}</td>
                   <td className="py-4">
-                    <Button variant="ghost" size="sm">Review <ChevronRight className="w-3 h-3 ml-1" /></Button>
+                    <div className="flex items-center gap-2">
+                      {a.status === "pending" || a.status === "under-review" ? (
+                        <>
+                          <Button variant="ghost" size="sm" onClick={() => handleApprove(a.id)}>
+                            Approve
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => handleReject(a.id)}>
+                            Reject
+                          </Button>
+                        </>
+                      ) : (
+                        <Button variant="ghost" size="sm" onClick={() => handleReview(a.id)}>
+                          View <ChevronRight className="w-3 h-3 ml-1" />
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

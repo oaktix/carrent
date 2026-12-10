@@ -2,8 +2,10 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
+import { useAppStore } from "@/lib/store";
 
 const PAYMENTS = [
   { id: "p1", rental: "Toyota Prius Hybrid — Jane Smith", purpose: "rental", amount: "£280", status: "succeeded", date: "Mar 10, 2024" },
@@ -21,15 +23,30 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminPayments() {
+  const router = useRouter();
+  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
+
+  const handleViewAll = () => {
+    notify("Opening all payments", "info");
+  };
+
+  const handleView = (id: string) => {
+    router.push(`/admin/payments/${id}`);
+    notify(`Viewing payment ${id}`, "info");
+  };
+
+  const handleRetry = (id: string) => {
+    notify(`Retrying payment ${id}`, "success");
+  };
 
   return (
     <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Payments</h2>
-        <Button>View all payments <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <Button onClick={handleViewAll}>View all payments <ChevronRight className="w-4 h-4 ml-2" /></Button>
       </div>
 
       <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
@@ -62,7 +79,16 @@ export default function AdminPayments() {
                   </td>
                   <td className="py-4 text-body text-ink">{p.date}</td>
                   <td className="py-4">
-                    <Button variant="ghost" size="sm">View <ChevronRight className="w-3 h-3 ml-1" /></Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleView(p.id)}>
+                        View <ChevronRight className="w-3 h-3 ml-1" />
+                      </Button>
+                      {p.status === "failed" || p.status === "processing" ? (
+                        <Button variant="ghost" size="sm" onClick={() => handleRetry(p.id)}>
+                          Retry
+                        </Button>
+                      ) : null}
+                    </div>
                   </td>
                 </tr>
               ))}

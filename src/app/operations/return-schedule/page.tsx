@@ -4,8 +4,7 @@ import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import { useAppStore } from "@/lib/store";
 
 const RETURNS = [
   { id: "rt1", vehicle: "2023 Tesla Model 3", driver: "Sarah Lee", time: "Today • 3:00 PM", location: "Aberdeen Hub", status: "scheduled" },
@@ -21,15 +20,24 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function OperationsReturnSchedule() {
+  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
+
+  const handleViewReturns = () => {
+    notify("Viewing return calendar", "info");
+  };
+
+  const handleStartInspection = (vehicle: string) => {
+    notify(`Starting return inspection for ${vehicle}`, "success");
+  };
 
   return (
     <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Return schedule</h2>
-        <Button>View returns <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <Button onClick={handleViewReturns}>View returns <ChevronRight className="w-4 h-4 ml-2" /></Button>
       </div>
 
       <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
@@ -62,9 +70,9 @@ export default function OperationsReturnSchedule() {
                     </span>
                   </td>
                   <td className="py-4">
-                    <LinkButton href="/operations/inspections" size="sm">
-                      Start Inspection
-                    </LinkButton>
+                    <Button variant="ghost" size="sm" onClick={() => handleStartInspection(r.vehicle)}>
+                      Start Inspection <ChevronRight className="w-3 h-3 ml-1" />
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -73,20 +81,5 @@ export default function OperationsReturnSchedule() {
         </div>
       </div>
     </div>
-  );
-}
-
-function LinkButton({ href, size = "sm", children }: { href: string; size?: "sm" | "md"; children: React.ReactNode }) {
-  return (
-    <a
-      href={href}
-      className={cn(
-        "inline-flex items-center justify-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-pill border border-hairline bg-bone text-caption font-semibold text-ink hover:border-amber hover:text-amber transition-colors",
-        size === "sm" && "text-xs",
-        size === "md" && "text-button-utility"
-      )}
-    >
-      {children} <ChevronRight className="w-3 h-3" />
-    </a>
   );
 }

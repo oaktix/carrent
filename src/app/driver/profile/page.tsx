@@ -1,18 +1,14 @@
 "use client";
 
 import { useGsapReveal } from "@/lib/animations";
-import { useRef, useState } from "react";
-import { Skeleton, SkeletonCard, EmptyState, ErrorState, Button } from "@/components/ui";
+import { useRef } from "react";
+import { Button } from "@/components/ui";
 import { User, Mail, Phone, MapPin, ShieldCheck, Edit } from "lucide-react";
 
 export default function DriverProfile() {
   const contentRef = useRef<HTMLDivElement>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
 
   useGsapReveal(contentRef, ":scope > *", []);
-
-  function contentRefPlaceholder() {}
 
   return (
           <div ref={contentRef} className="space-y-8">

@@ -2,8 +2,10 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
+import { useAppStore } from "@/lib/store";
 
 const USERS = [
   { id: "u1", name: "Jane Smith", email: "jane@example.com", role: "Driver", status: "active", joined: "Mar 1, 2024" },
@@ -27,15 +29,31 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminUsers() {
+  const router = useRouter();
+  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
+
+  const handleInvite = () => {
+    notify("Invite user flow opened", "info");
+  };
+
+  const handleManage = (id: string) => {
+    router.push(`/admin/users/${id}`);
+    notify(`Opening user ${id}`, "info");
+  };
+
+  const handleToggleStatus = (user: typeof USERS[0]) => {
+    const next = user.status === "active" ? "suspended" : "active";
+    notify(`User ${user.name} marked as ${next}`, "success");
+  };
 
   return (
     <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Users</h2>
-        <Button>Invite user <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <Button onClick={handleInvite}>Invite user <ChevronRight className="w-4 h-4 ml-2" /></Button>
       </div>
 
       <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
@@ -72,7 +90,19 @@ export default function AdminUsers() {
                   </td>
                   <td className="py-4 text-body text-ink">{user.joined}</td>
                   <td className="py-4">
-                    <Button variant="ghost" size="sm">Manage <ChevronRight className="w-3 h-3 ml-1" /></Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleManage(user.id)}>
+                        Manage <ChevronRight className="w-3 h-3 ml-1" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleToggleStatus(user)}
+                        className="text-xs px-2 py-1"
+                      >
+                        {user.status === "active" ? "Suspend" : "Activate"}
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}

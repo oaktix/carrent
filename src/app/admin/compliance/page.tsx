@@ -2,8 +2,10 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
+import { useAppStore } from "@/lib/store";
 
 const COMPLIANCE = [
   { id: "c1", vehicle: "2022 Toyota Prius Hybrid", doc: "Insurance", expiry: "Jun 15, 2024", status: "valid" },
@@ -20,15 +22,30 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminCompliance() {
+  const router = useRouter();
+  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
+
+  const handleViewCompliance = () => {
+    notify("Opening compliance center", "info");
+  };
+
+  const handleView = (id: string) => {
+    router.push(`/admin/compliance/${id}`);
+    notify(`Viewing compliance record ${id}`, "info");
+  };
+
+  const handleRenew = (id: string) => {
+    notify(`Sending renewal reminder for ${id}`, "success");
+  };
 
   return (
     <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Compliance</h2>
-        <Button>View compliance <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <Button onClick={handleViewCompliance}>View compliance <ChevronRight className="w-4 h-4 ml-2" /></Button>
       </div>
 
       <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
@@ -59,7 +76,16 @@ export default function AdminCompliance() {
                     </span>
                   </td>
                   <td className="py-4">
-                    <Button variant="ghost" size="sm">View <ChevronRight className="w-3 h-3 ml-1" /></Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleView(c.id)}>
+                        View <ChevronRight className="w-3 h-3 ml-1" />
+                      </Button>
+                      {(c.status === "expiring_soon" || c.status === "expired") && (
+                        <Button variant="ghost" size="sm" onClick={() => handleRenew(c.id)}>
+                          Remind
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

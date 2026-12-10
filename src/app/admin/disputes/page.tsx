@@ -2,8 +2,10 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
+import { useAppStore } from "@/lib/store";
 
 const DISPUTES = [
   { id: "ds1", rental: "Toyota Prius Hybrid — Jane Smith", type: "Deposit deduction", amount: "£150", status: "open", reported: "Mar 8, 2024" },
@@ -19,15 +21,30 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminDisputes() {
+  const router = useRouter();
+  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
+
+  const handleManage = () => {
+    notify("Opening dispute center", "info");
+  };
+
+  const handleView = (id: string) => {
+    router.push(`/admin/disputes/${id}`);
+    notify(`Viewing dispute ${id}`, "info");
+  };
+
+  const handleResolve = (id: string) => {
+    notify(`Dispute ${id} resolved`, "success");
+  };
 
   return (
     <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Disputes</h2>
-        <Button>Manage disputes <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <Button onClick={handleManage}>Manage disputes <ChevronRight className="w-4 h-4 ml-2" /></Button>
       </div>
 
       <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
@@ -60,7 +77,16 @@ export default function AdminDisputes() {
                   </td>
                   <td className="py-4 text-body text-ink">{d.reported}</td>
                   <td className="py-4">
-                    <Button variant="ghost" size="sm">View <ChevronRight className="w-3 h-3 ml-1" /></Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleView(d.id)}>
+                        View <ChevronRight className="w-3 h-3 ml-1" />
+                      </Button>
+                      {d.status !== "resolved" && d.status !== "closed" ? (
+                        <Button variant="ghost" size="sm" onClick={() => handleResolve(d.id)}>
+                          Resolve
+                        </Button>
+                      ) : null}
+                    </div>
                   </td>
                 </tr>
               ))}

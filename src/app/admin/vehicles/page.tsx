@@ -2,8 +2,10 @@
 
 import { useGsapReveal } from "@/lib/animations";
 import { useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { ChevronRight } from "lucide-react";
+import { useAppStore } from "@/lib/store";
 
 const VEHICLES = [
   { id: "v1", make: "Toyota", model: "Prius Hybrid", year: 2022, reg: "SG22 KLM", owner: "Alex Fleet", status: "published", rate: "£280/wk" },
@@ -21,15 +23,32 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 export default function AdminVehicles() {
+  const router = useRouter();
+  const { notify } = useAppStore();
   const contentRef = useRef<HTMLDivElement>(null);
 
   useGsapReveal(contentRef, ":scope > *", []);
+
+  const handleRegister = () => {
+    router.push("/admin/vehicles/new");
+    notify("Opening vehicle registration", "info");
+  };
+
+  const handleReview = (id: string) => {
+    router.push(`/admin/vehicles/${id}`);
+    notify(`Reviewing vehicle ${id}`, "info");
+  };
+
+  const handleToggleStatus = (v: typeof VEHICLES[0]) => {
+    const order: Record<string, string> = { draft: "pending", pending: "published", published: "paused", paused: "draft" };
+    notify(`Vehicle ${v.make} ${v.model} set to ${order[v.status]}`, "success");
+  };
 
   return (
     <div ref={contentRef} className="space-y-8 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <h2 className="text-display-lg font-semibold tracking-tight text-ink">Vehicles</h2>
-        <Button>Register vehicle <ChevronRight className="w-4 h-4 ml-2" /></Button>
+        <Button onClick={handleRegister}>Register vehicle <ChevronRight className="w-4 h-4 ml-2" /></Button>
       </div>
 
       <div className="rounded-2xl border border-hairline bg-surface-pearl p-6">
@@ -64,7 +83,19 @@ export default function AdminVehicles() {
                   </td>
                   <td className="py-4 text-body text-ink">{v.rate}</td>
                   <td className="py-4">
-                    <Button variant="ghost" size="sm">Review <ChevronRight className="w-3 h-3 ml-1" /></Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => handleReview(v.id)}>
+                        Review <ChevronRight className="w-3 h-3 ml-1" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleToggleStatus(v)}
+                        className="text-xs px-2 py-1"
+                      >
+                        Change status
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}
