@@ -6,20 +6,28 @@ import { useRouter } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { PublicShell } from "@/components/navigation";
 import { Button, Input } from "@/components/ui";
+import { useOnboarding } from "@/lib/onboarding";
 
 export default function SignIn() {
   const router = useRouter();
+  const { complete, role } = useOnboarding();
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-      setTimeout(() => {
-        setSubmitting(false);
-        // Post-sign-in flow: complete onboarding before reaching the dashboard.
+    setTimeout(() => {
+      setSubmitting(false);
+      // Existing accounts: if onboarding is already complete, go straight to the
+      // role dashboard. Otherwise route through /onboard to finish setup.
+      const isOwner = role === "owner";
+      if (complete) {
+        router.push(isOwner ? "/owner/dashboard" : "/driver/dashboard");
+      } else {
         router.push("/onboard");
-      }, 600);
+      }
+    }, 600);
   };
 
   return (
